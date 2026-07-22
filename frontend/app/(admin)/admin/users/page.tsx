@@ -191,7 +191,7 @@ export default function AdminUsersPage() {
           </div>
         ) : users.length === 0 ? (
           <EmptyState
-            icon={<Users className="h-10 w-10 text-muted-foreground" />}
+            icon={Users}
             title="No users found"
             description={
               searchQuery
