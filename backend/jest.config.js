@@ -1,0 +1,26 @@
+/** @type {import('jest').Config} */
+module.exports = {
+  preset: 'ts-jest',
+  testEnvironment: 'node',
+  rootDir: '.',
+  testMatch: ['<rootDir>/src/__tests__/**/*.test.ts'],
+  moduleNameMapper: {
+    '^@controllers/(.*)$': '<rootDir>/src/controllers/$1',
+    '^@services/(.*)$': '<rootDir>/src/services/$1',
+    '^@repositories/(.*)$': '<rootDir>/src/repositories/$1',
+    '^@middleware/(.*)$': '<rootDir>/src/middleware/$1',
+    '^@validators/(.*)$': '<rootDir>/src/validators/$1',
+    '^@app-types/(.*)$': '<rootDir>/src/types/$1',
+    '^@interfaces/(.*)$': '<rootDir>/src/interfaces/$1',
+    '^@utils/(.*)$': '<rootDir>/src/utils/$1',
+    '^@config/(.*)$': '<rootDir>/src/config/$1',
+    '^@constants/(.*)$': '<rootDir>/src/constants/$1',
+    '^@events/(.*)$': '<rootDir>/src/events/$1',
+    '^@websocket/(.*)$': '<rootDir>/src/websocket/$1',
+    '^@routes/(.*)$': '<rootDir>/src/routes/$1',
+    '^@cron/(.*)$': '<rootDir>/src/cron/$1',
+  },
+  setupFiles: ['dotenv/config'],
+  testTimeout: 15000,
+  forceExit: true,
+};

@@ -1,0 +1,157 @@
+import apiClient from '@/lib/axios'
+import type { ApiResponse, PaginatedResponse, Booking } from '@/types'
+
+// ── DTOs ──────────────────────────────────────────────────────────────────────
+
+export interface CreateOfferRequest {
+  requestId: string
+  agreedPrice: number
+  message?: string
+}
+
+export interface CreateDirectBookingRequest {
+  chefId: string
+  dishName: string
+  cuisine: string
+  peopleCount: number
+  date: string
+  time: string
+  budget: number
+  ingredientsList?: string[]
+}
+
+export interface GetBookingsParams {
+  page?: number
+  limit?: number
+  status?: string
+}
+
+// ── Service functions ─────────────────────────────────────────────────────────
+
+/**
+ * User books a specific chef directly at the platform-fixed price.
+ * Creates a PENDING booking that the chef must accept or decline.
+ */
+export async function createDirectBooking(
+  payload: CreateDirectBookingRequest,
+): Promise<ApiResponse<Booking>> {
+  const { data } = await apiClient.post<ApiResponse<Booking>>(
+    '/api/v1/bookings/direct',
+    payload,
+  )
+  return data
+}
+
+/**
+ * Chef creates an offer in response to a customer's open request.
+ */
+export async function createOffer(
+  payload: CreateOfferRequest,
+): Promise<ApiResponse<Booking>> {
+  const { data } = await apiClient.post<ApiResponse<Booking>>(
+    '/api/v1/bookings/offer',
+    payload,
+  )
+  return data
+}
+
+/**
+ * Customer accepts a chef's offer, moving the booking to ACCEPTED.
+ */
+export async function acceptBooking(
+  bookingId: string,
+): Promise<ApiResponse<Booking>> {
+  const { data } = await apiClient.post<ApiResponse<Booking>>(
+    `/api/v1/bookings/${bookingId}/accept`,
+  )
+  return data
+}
+
+/**
+ * Customer or chef rejects an offer.
+ */
+export async function rejectBooking(
+  bookingId: string,
+): Promise<ApiResponse<Booking>> {
+  const { data } = await apiClient.post<ApiResponse<Booking>>(
+    `/api/v1/bookings/${bookingId}/reject`,
+  )
+  return data
+}
+
+/**
+ * Either party can cancel a booking before the session starts.
+ */
+export async function cancelBooking(
+  bookingId: string,
+  reason?: string,
+): Promise<ApiResponse<Booking>> {
+  const { data } = await apiClient.post<ApiResponse<Booking>>(
+    `/api/v1/bookings/${bookingId}/cancel`,
+    reason ? { reason } : undefined,
+  )
+  return data
+}
+
+/**
+ * Chef marks the session as started (IN_PROGRESS).
+ */
+export async function startBooking(
+  bookingId: string,
+): Promise<ApiResponse<Booking>> {
+  const { data } = await apiClient.post<ApiResponse<Booking>>(
+    `/api/v1/bookings/${bookingId}/start`,
+  )
+  return data
+}
+
+/**
+ * Chef marks the session as completed.
+ */
+export async function completeBooking(
+  bookingId: string,
+): Promise<ApiResponse<Booking>> {
+  const { data } = await apiClient.post<ApiResponse<Booking>>(
+    `/api/v1/bookings/${bookingId}/complete`,
+  )
+  return data
+}
+
+/**
+ * Retrieve all bookings for the currently authenticated user.
+ * Returns customer bookings for USER role, chef bookings for CHEF role.
+ */
+export async function getMyBookings(
+  params: GetBookingsParams = {},
+): Promise<PaginatedResponse<Booking>> {
+  const { data } = await apiClient.get<PaginatedResponse<Booking>>(
+    '/api/v1/bookings/my',
+    { params },
+  )
+  return data
+}
+
+/**
+ * Retrieve all bookings across the platform. Admin only.
+ */
+export async function getAllBookings(
+  params: GetBookingsParams = {},
+): Promise<PaginatedResponse<Booking>> {
+  const { data } = await apiClient.get<PaginatedResponse<Booking>>(
+    '/api/v1/bookings',
+    { params },
+  )
+  return data
+}
+
+/**
+ * Fetch a single booking by its ID.
+ */
+export async function getBookingById(
+  bookingId: string,
+): Promise<ApiResponse<Booking>> {
+  const { data } = await apiClient.get<ApiResponse<Booking>>(
+    `/api/v1/bookings/${bookingId}`,
+  )
+  return data
+}
