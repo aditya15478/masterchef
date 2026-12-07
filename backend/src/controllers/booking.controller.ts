@@ -154,12 +154,33 @@ export class BookingController {
    */
   async cancel(req: AuthRequest, res: Response, next: NextFunction): Promise<void> {
     try {
+      const reason =
+        typeof req.body?.reason === 'string' ? (req.body.reason as string).slice(0, 500) : undefined;
       const booking = await bookingService.cancel(
         req.params['id'] as string,
         req.user.userId,
         req.user.role as Role,
+        reason,
       );
       successResponse(res, booking, SUCCESS_MESSAGES.BOOKING_CANCELLED);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  /**
+   * GET /api/v1/bookings/:id/cancellation-preview
+   * Role: any authenticated participant
+   * Shows the refund / penalty that would apply if the booking were cancelled now.
+   */
+  async cancellationPreview(req: AuthRequest, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const preview = await bookingService.getCancellationPreview(
+        req.params['id'] as string,
+        req.user.userId,
+        req.user.role as Role,
+      );
+      successResponse(res, preview, 'Cancellation preview');
     } catch (err) {
       next(err);
     }

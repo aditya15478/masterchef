@@ -50,11 +50,8 @@ function AuthHydration(): null {
 function ThemeHydration(): null {
   const isDark = useThemeStore((s) => s.isDark)
   useEffect(() => {
-    if (isDark) {
-      document.documentElement.classList.add('dark')
-    } else {
-      document.documentElement.classList.remove('dark')
-    }
+    // UI is light-only (white + green); dark mode is intentionally disabled.
+    document.documentElement.classList.remove('dark')
   }, [isDark])
   return null
 }

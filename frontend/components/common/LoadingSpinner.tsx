@@ -31,7 +31,7 @@ export function LoadingSpinner({
       <span
         className={cn(
           'block animate-spin rounded-full',
-          'border-brand-muted border-t-primary',
+          'border-primary-100 border-t-primary',
           sizeMap[size],
         )}
       />
@@ -45,7 +45,7 @@ export function LoadingSpinner({
 export function PageLoader({ label = 'Loading…' }: { label?: string }) {
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-white/80 backdrop-blur-sm"
       role="status"
       aria-label={label}
     >

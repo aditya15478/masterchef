@@ -95,15 +95,15 @@ export function NotificationPanel({ open, onClose, loading }: NotificationPanelP
   return (
     <div
       ref={panelRef}
-      className="absolute right-0 top-full mt-2 w-[340px] max-w-[calc(100vw-2rem)] rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-zinc-900 shadow-2xl overflow-hidden z-50"
+      className="absolute right-0 top-full mt-2 w-[340px] max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-white shadow-card-xl overflow-hidden z-50"
     >
       {/* Header */}
-      <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-brand-border">
-        <span className="text-sm font-bold text-foreground">Notifications</span>
+      <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-border bg-muted/50">
+        <span className="font-display text-sm font-bold text-foreground">Notifications</span>
         {unreadCount > 0 && (
           <button
             onClick={handleMarkAllRead}
-            className="text-xs font-medium text-primary hover:underline"
+            className="rounded-full px-2 py-0.5 text-xs font-semibold text-primary hover:bg-primary-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Mark all read
           </button>
@@ -113,27 +113,27 @@ export function NotificationPanel({ open, onClose, loading }: NotificationPanelP
       {/* List */}
       <div className="max-h-[380px] overflow-y-auto">
         {loading ? (
-          <div className="flex flex-col divide-y divide-brand-border">
+          <div className="flex flex-col divide-y divide-border">
             {[0, 1, 2].map((i) => (
               <div key={i} className="flex items-start gap-3 px-4 py-3">
-                <div className="h-8 w-8 shrink-0 rounded-full bg-brand-surface animate-pulse" />
+                <div className="h-8 w-8 shrink-0 rounded-full bg-muted animate-pulse" />
                 <div className="flex-1 flex flex-col gap-1.5">
-                  <div className="h-3.5 w-3/4 rounded bg-brand-surface animate-pulse" />
-                  <div className="h-3 w-1/3 rounded bg-brand-surface animate-pulse" />
+                  <div className="h-3.5 w-3/4 rounded bg-muted animate-pulse" />
+                  <div className="h-3 w-1/3 rounded bg-muted animate-pulse" />
                 </div>
               </div>
             ))}
           </div>
         ) : notifications.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-10 text-center px-4">
-            <Bell className="h-8 w-8 text-muted-foreground/40 mb-2" />
+            <span className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-primary-100"><Bell className="h-6 w-6 text-primary-700" aria-hidden="true" /></span>
             <p className="text-sm font-medium text-foreground">No notifications yet</p>
             <p className="text-xs text-muted-foreground mt-0.5">
               We'll let you know when something needs your attention.
             </p>
           </div>
         ) : (
-          <ul className="divide-y divide-brand-border">
+          <ul className="divide-y divide-border">
             {notifications.map((n) => {
               const Icon = TYPE_ICON[n.type] ?? Info
               return (
@@ -141,17 +141,17 @@ export function NotificationPanel({ open, onClose, loading }: NotificationPanelP
                   <button
                     onClick={() => handleItemClick(n)}
                     className={cn(
-                      'flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-brand-surface',
-                      !n.isRead && 'bg-primary/5',
+                      'flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-primary-50/70 focus-visible:outline-none focus-visible:bg-primary-50',
+                      !n.isRead && 'bg-primary-50/60',
                     )}
                   >
                     <span
                       className={cn(
                         'flex h-8 w-8 shrink-0 items-center justify-center rounded-full',
-                        !n.isRead ? 'bg-primary/10' : 'bg-brand-surface',
+                        !n.isRead ? 'bg-primary-100' : 'bg-muted',
                       )}
                     >
-                      <Icon className={cn('h-4 w-4', !n.isRead ? 'text-primary' : 'text-muted-foreground')} />
+                      <Icon className={cn('h-4 w-4', !n.isRead ? 'text-primary-700' : 'text-muted-foreground')} />
                     </span>
                     <div className="flex-1 min-w-0">
                       <p className={cn('text-sm leading-snug', !n.isRead ? 'font-semibold text-foreground' : 'text-foreground')}>

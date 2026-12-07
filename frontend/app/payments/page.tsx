@@ -19,6 +19,7 @@ import {
 import { useAuthStore } from '@/store/auth.store'
 import { useToast } from '@/hooks/useToast'
 import { apiClient } from '@/lib/axios'
+import { WalletPanel } from '@/components/wallet/WalletPanel'
 import { PaymentStatus, Role } from '@/types'
 import type { Payment, PaginatedResponse } from '@/types'
 
@@ -99,10 +100,11 @@ export default function PaymentsPage() {
       <div className="space-y-6">
         {/* Header */}
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+          <p className="eyebrow">{isChef ? 'Payouts' : 'Billing'}</p>
+          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">
             {isChef ? 'Earnings' : isAdmin ? 'All Transactions' : 'Payment History'}
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-1.5 text-sm text-muted-foreground">
             {isChef
               ? 'Your earnings and payout history.'
               : isAdmin
@@ -111,14 +113,16 @@ export default function PaymentsPage() {
           </p>
         </div>
 
+        {user?.role === Role.USER && <WalletPanel role="USER" />}
+
         {/* Chef earnings summary — always shown, skeleton while loading */}
         {isChef && (
           <>
             {/* Hero total earnings banner */}
-            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary-700 via-primary-600 to-secondary-600 text-white p-5 shadow-lg">
+            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary-800 via-primary-700 to-primary-600 text-white p-6 shadow-card-lg">
               <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/5 blur-3xl" />
               <div className="pointer-events-none absolute -bottom-8 right-24 h-32 w-32 rounded-full bg-white/5 blur-2xl" />
-              <p className="text-xs font-semibold uppercase tracking-wider text-green-200 mb-1">Total Earnings Till Date</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-primary-100 mb-1">Total Earnings Till Date</p>
               {summary ? (
                 <p className="text-4xl font-extrabold tabular-nums tracking-tight">
                   ₹{summary.totalEarnings.toLocaleString('en-IN')}
@@ -126,8 +130,10 @@ export default function PaymentsPage() {
               ) : (
                 <div className="h-10 w-36 rounded-lg bg-white/20 animate-pulse mt-1" />
               )}
-              <p className="text-xs text-green-100/70 mt-2">Across all completed bookings on the platform</p>
+              <p className="text-xs text-primary-100/80 mt-2">Across all completed bookings on the platform</p>
             </div>
+
+            <WalletPanel role="CHEF" />
 
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
               <StatsCard
@@ -146,7 +152,7 @@ export default function PaymentsPage() {
                 title="Paid Bookings"
                 value={summary ? summary.totalBookings.toLocaleString('en-IN') : '—'}
                 icon={CreditCard}
-                accent="blue"
+                accent="green"
                 className="col-span-2 sm:col-span-1"
               />
             </div>
@@ -166,7 +172,7 @@ export default function PaymentsPage() {
                 setPage(1)
               }}
             >
-              <SelectTrigger className="w-40 h-9 text-sm" aria-label="Filter by status">
+              <SelectTrigger className="w-44 h-10 rounded-full text-sm" aria-label="Filter by status">
                 <SelectValue placeholder="All statuses" />
               </SelectTrigger>
               <SelectContent>

@@ -19,6 +19,8 @@ import {
 } from 'lucide-react'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { BookingStatusTimeline } from '@/components/bookings/BookingStatusTimeline'
+import { CancelBookingDialog } from '@/components/bookings/CancelBookingDialog'
+import { BookingPaymentCard } from '@/components/payments/BookingPaymentCard'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -62,6 +64,13 @@ export default function BookingDetailPage() {
   const [review, setReview]     = React.useState<Review | null>(null)
   const [loading, setLoading]   = React.useState(true)
   const [actioning, setActioning] = React.useState<string | null>(null)
+  const [cancelOpen, setCancelOpen] = React.useState(false)
+  // Ticks every minute so the "free cancellation ends in…" countdown stays live
+  const [now, setNow] = React.useState(() => Date.now())
+  React.useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 60_000)
+    return () => clearInterval(t)
+  }, [])
 
   // ── Fetch ─────────────────────────────────────────────────────
 
@@ -81,10 +90,22 @@ export default function BookingDetailPage() {
       .finally(() => setLoading(false))
   }, [params.id, toast])
 
+  const reloadPayment = React.useCallback(() => {
+    if (!params.id) return
+    Promise.all([
+      apiClient.get<{ data: Booking }>(`/api/v1/bookings/${params.id}`),
+      apiClient.get<{ data: Payment | null }>(`/api/v1/bookings/${params.id}/payment`).catch(() => ({ data: { data: null } })),
+    ]).then(([b, p]) => { setBooking(b.data.data); setPayment(p.data.data) }).catch(() => null)
+  }, [params.id])
+
   // ── Action handler ────────────────────────────────────────────
 
   const handleAction = async (action: string) => {
     if (!booking) return
+    if (action === 'cancel') {
+      setCancelOpen(true)
+      return
+    }
     setActioning(action)
     try {
       const { data } = await apiClient.post<{ data: Booking }>(
@@ -116,7 +137,10 @@ export default function BookingDetailPage() {
           { label: 'Reject',  action: 'reject',  icon: XCircle,      variant: 'destructive' },
         ]
       if (status === BookingStatus.ACCEPTED)
-        return [{ label: 'Start Job', action: 'start', icon: PlayCircle, variant: 'default' }]
+        return [
+          { label: 'Start Job', action: 'start', icon: PlayCircle, variant: 'default' },
+          { label: 'Cancel booking', action: 'cancel', icon: Ban, variant: 'destructive' },
+        ]
       if (status === BookingStatus.IN_PROGRESS)
         return [{ label: 'Mark Complete', action: 'complete', icon: CheckCircle2, variant: 'default' }]
     }
@@ -162,7 +186,7 @@ export default function BookingDetailPage() {
         <button
           type="button"
           onClick={() => router.back()}
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full px-2 py-1 -ml-2"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Back to bookings
@@ -171,7 +195,8 @@ export default function BookingDetailPage() {
         {/* Title row */}
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">
+            <p className="eyebrow">Booking</p>
+            <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">
               {booking.request?.dishName ?? 'Booking Details'}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -187,12 +212,12 @@ export default function BookingDetailPage() {
           <div className="space-y-6 lg:col-span-2">
             {/* Request info */}
             {booking.request && (
-              <Card className="shadow-card">
+              <Card className="rounded-2xl border-border bg-white shadow-card">
                 <CardHeader>
                   <CardTitle>Request Details</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  <dl className="grid grid-cols-2 gap-3 text-sm">
+                  <dl className="grid grid-cols-2 gap-3 rounded-xl bg-muted/60 p-4 text-sm">
                     <div>
                       <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                         Dish
@@ -234,7 +259,7 @@ export default function BookingDetailPage() {
                           {booking.request.ingredientsList.map((ing) => (
                             <span
                               key={ing}
-                              className="rounded-full bg-brand-muted px-2.5 py-0.5 text-xs text-foreground"
+                              className="rounded-full bg-primary-50 px-3 py-1 text-xs font-medium text-primary ring-1 ring-primary-100"
                             >
                               {ing}
                             </span>
@@ -248,7 +273,7 @@ export default function BookingDetailPage() {
             )}
 
             {/* Timeline */}
-            <Card className="shadow-card">
+            <Card className="rounded-2xl border-border bg-white shadow-card">
               <CardHeader>
                 <CardTitle>Status Timeline</CardTitle>
               </CardHeader>
@@ -259,7 +284,7 @@ export default function BookingDetailPage() {
 
             {/* Review */}
             {review && (
-              <Card className="shadow-card">
+              <Card className="rounded-2xl border-border bg-white shadow-card">
                 <CardHeader>
                   <CardTitle>Review</CardTitle>
                 </CardHeader>
@@ -284,7 +309,7 @@ export default function BookingDetailPage() {
           <div className="space-y-6">
             {/* Other party info */}
             {otherParty && (
-              <Card className="shadow-card">
+              <Card className="rounded-2xl border-border bg-white shadow-card">
                 <CardHeader>
                   <CardTitle>
                     {user?.role === Role.USER ? 'Your Chef' : 'Customer'}
@@ -292,12 +317,12 @@ export default function BookingDetailPage() {
                 </CardHeader>
                 <CardContent>
                   <div className="flex items-center gap-3">
-                    <Avatar className="h-12 w-12">
+                    <Avatar className="h-14 w-14 ring-2 ring-primary-100">
                       <AvatarImage
                         src={otherParty.profileImage ?? undefined}
                         alt={otherParty.name}
                       />
-                      <AvatarFallback>{initials(otherParty.name)}</AvatarFallback>
+                      <AvatarFallback className="bg-primary-50 font-semibold text-primary">{initials(otherParty.name)}</AvatarFallback>
                     </Avatar>
                     <div>
                       <p className="font-semibold text-foreground">{otherParty.name}</p>
@@ -309,14 +334,14 @@ export default function BookingDetailPage() {
             )}
 
             {/* Payment */}
-            <Card className="shadow-card">
+            <Card className="rounded-2xl border-border bg-white shadow-card">
               <CardHeader>
                 <CardTitle>Payment</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">Agreed price</span>
-                  <span className="font-bold tabular-nums text-foreground">
+                  <span className="font-display text-xl font-bold tabular-nums text-primary">
                     ₹{booking.agreedPrice.toLocaleString('en-IN')}
                   </span>
                 </div>
@@ -343,13 +368,73 @@ export default function BookingDetailPage() {
               </CardContent>
             </Card>
 
+            {user && (user.role === Role.USER || user.role === Role.CHEF) && (
+              <BookingPaymentCard
+                booking={booking}
+                payment={payment}
+                role={user.role as 'USER' | 'CHEF'}
+                onChanged={reloadPayment}
+              />
+            )}
+
+            {/* Cancellation outcome */}
+            {booking.bookingStatus === BookingStatus.CANCELLED && (
+              <Card className="rounded-2xl border-red-200 bg-red-50/50 shadow-card">
+                <CardHeader>
+                  <CardTitle>Cancelled</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-2 text-sm">
+                  {booking.cancelledBy && (
+                    <p className="text-muted-foreground">
+                      Cancelled by the {booking.cancelledBy === 'CHEF' ? 'chef' : 'customer'}
+                      {booking.cancelledAt ? ` on ${new Date(booking.cancelledAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}` : ''}.
+                    </p>
+                  )}
+                  {typeof booking.cancellationFee === 'number' && booking.cancellationFee > 0 && (
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">
+                        {booking.cancelledBy === 'CHEF' ? 'Penalty (from wallet)' : 'Cancellation fee'}
+                      </span>
+                      <span className="font-semibold tabular-nums text-red-600">
+                        ₹{booking.cancellationFee.toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                  )}
+                  {typeof booking.refundAmount === 'number' && booking.refundAmount > 0 && user?.role !== Role.CHEF && (
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Refunded</span>
+                      <span className="font-semibold tabular-nums text-primary">
+                        ₹{booking.refundAmount.toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                  )}
+                  {booking.cancellationReason && (
+                    <p className="rounded-xl bg-white p-3 text-muted-foreground">&ldquo;{booking.cancellationReason}&rdquo;</p>
+                  )}
+                </CardContent>
+              </Card>
+            )}
+
             {/* Actions */}
             {actions.length > 0 && (
-              <Card className="shadow-card">
+              <Card className="rounded-2xl border-border bg-white shadow-card">
                 <CardHeader>
                   <CardTitle>Actions</CardTitle>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-2">
+                  {booking.bookingStatus === BookingStatus.ACCEPTED && (() => {
+                    const acceptedMs = new Date(booking.acceptedAt ?? booking.createdAt).getTime()
+                    const hoursLeft = 12 - (now - acceptedMs) / 3_600_000
+                    return hoursLeft > 0 ? (
+                      <p className="rounded-xl bg-primary-50 px-3 py-2 text-xs font-medium text-primary-800">
+                        Free cancellation ends in {Math.floor(hoursLeft)}h {Math.round((hoursLeft % 1) * 60)}m
+                      </p>
+                    ) : (
+                      <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">
+                        Free cancellation window has ended — a fee applies.
+                      </p>
+                    )
+                  })()}
                   {actions.map(({ label, action, icon: Icon, variant }) => (
                     <Button
                       key={action}
@@ -378,7 +463,7 @@ export default function BookingDetailPage() {
             ].includes(booking.bookingStatus) && (
               <Link
                 href={`/chat/${booking.id}`}
-                className="flex w-full items-center justify-center gap-2 rounded-lg border border-border bg-background px-4 py-3 text-sm font-medium text-foreground hover:bg-brand-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex w-full items-center justify-center gap-2 rounded-full border border-primary-200 bg-primary-50 px-4 py-3 text-sm font-semibold text-primary hover:bg-primary-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <MessageSquare className="h-4 w-4 text-primary" aria-hidden="true" />
                 Open chat
@@ -387,6 +472,12 @@ export default function BookingDetailPage() {
           </div>
         </div>
       </div>
+      <CancelBookingDialog
+        bookingId={booking.id}
+        open={cancelOpen}
+        onOpenChange={setCancelOpen}
+        onCancelled={(b) => setBooking((prev) => (prev ? { ...prev, ...b } : b))}
+      />
     </DashboardLayout>
   )
 }

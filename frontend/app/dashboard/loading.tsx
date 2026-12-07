@@ -4,10 +4,10 @@ import { Skeleton } from '@/components/ui/skeleton'
 
 function StatCardSkeleton() {
   return (
-    <div className="rounded-lg border border-brand-border bg-card p-5 flex flex-col gap-3 shadow-card">
+    <div className="rounded-2xl border border-border bg-white p-5 flex flex-col gap-3 shadow-card">
       <div className="flex items-center justify-between">
         <Skeleton className="h-4 w-28" />
-        <Skeleton className="h-8 w-8 rounded-md" />
+        <Skeleton className="h-11 w-11 rounded-full" />
       </div>
       <Skeleton className="h-8 w-24" />
       <Skeleton className="h-3.5 w-36" />
@@ -33,10 +33,11 @@ function ListItemSkeleton() {
 export default function DashboardLoading() {
   return (
     <div className="flex flex-col gap-8 animate-fade-in">
-      {/* Page header skeleton */}
-      <div className="flex flex-col gap-2">
-        <Skeleton className="h-7 w-48" />
-        <Skeleton className="h-4 w-64" />
+      {/* Hero skeleton */}
+      <div className="surface-mint rounded-3xl border border-primary-100 p-6 sm:p-10 flex flex-col gap-3">
+        <Skeleton className="h-9 w-64 sm:w-96" />
+        <Skeleton className="h-4 w-56" />
+        <Skeleton className="mt-2 h-11 w-36 rounded-full" />
       </div>
 
       {/* Stats row */}
@@ -51,12 +52,12 @@ export default function DashboardLoading() {
       {/* Content grid */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Main list */}
-        <div className="lg:col-span-2 rounded-lg border border-brand-border bg-card shadow-card">
-          <div className="flex items-center justify-between border-b border-brand-border px-5 py-4">
+        <div className="lg:col-span-2 rounded-2xl border border-border bg-white shadow-card">
+          <div className="flex items-center justify-between border-b border-border px-5 py-4">
             <Skeleton className="h-5 w-36" />
-            <Skeleton className="h-8 w-20 rounded" />
+            <Skeleton className="h-8 w-20 rounded-full" />
           </div>
-          <div className="divide-y divide-brand-border px-5">
+          <div className="divide-y divide-border px-5">
             <ListItemSkeleton />
             <ListItemSkeleton />
             <ListItemSkeleton />
@@ -65,14 +66,14 @@ export default function DashboardLoading() {
         </div>
 
         {/* Side panel */}
-        <div className="rounded-lg border border-brand-border bg-card shadow-card">
-          <div className="border-b border-brand-border px-5 py-4">
+        <div className="rounded-2xl border border-border bg-white shadow-card">
+          <div className="border-b border-border px-5 py-4">
             <Skeleton className="h-5 w-28" />
           </div>
           <div className="flex flex-col gap-2.5 p-5">
-            <Skeleton className="h-10 w-full rounded" />
-            <Skeleton className="h-10 w-full rounded" />
-            <Skeleton className="h-10 w-full rounded" />
+            <Skeleton className="h-10 w-full rounded-full" />
+            <Skeleton className="h-10 w-full rounded-full" />
+            <Skeleton className="h-10 w-full rounded-full" />
           </div>
         </div>
       </div>

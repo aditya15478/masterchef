@@ -8,19 +8,20 @@ export const metadata = {
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="mx-auto max-w-2xl px-6 py-16">
+    <div className="min-h-screen bg-gradient-to-b from-primary-50 to-white"><div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
       <Link
         href="/"
-        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary-700 transition-colors"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         Back to home
       </Link>
 
-      <h1 className="mt-8 text-3xl font-bold tracking-tight text-foreground">Privacy Policy</h1>
+      <p className="eyebrow mt-10">Legal</p>
+      <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-foreground">Privacy Policy</h1>
       <p className="mt-2 text-sm text-muted-foreground">Last updated: {new Date().getFullYear()}</p>
 
-      <div className="mt-8 space-y-6 text-sm leading-relaxed text-foreground">
+      <div className="mt-8 space-y-5 rounded-3xl border border-border bg-white p-6 text-[15px] leading-relaxed text-foreground shadow-card sm:p-8">
         <p>
           ChefOnDemand (&quot;we&quot;, &quot;us&quot;) is committed to protecting the privacy of
           our users and chefs. This page summarizes the data we collect and how it&apos;s used
@@ -40,6 +41,6 @@ export default function PrivacyPolicyPage() {
           .
         </p>
       </div>
-    </div>
+    </div></div>
   )
 }

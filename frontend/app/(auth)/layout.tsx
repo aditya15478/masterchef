@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { ChefHat } from 'lucide-react'
 import { ChefHeroPanel } from '@/components/auth/ChefHeroPanel'
 
@@ -19,7 +20,7 @@ const STATS = [
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen flex">
+    <div className="flex min-h-screen bg-white">
 
       {/* ════════════════════════════════════════════════════════
           LEFT — Video fills the entire panel, text overlaid
@@ -101,19 +102,17 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </div>
       </aside>
 
-      {/* ════════════════════════════════════════════════════════
-          RIGHT — Login form (COMPLETELY UNCHANGED)
-          ════════════════════════════════════════════════════════ */}
-      <main className="flex flex-1 flex-col items-center justify-center px-6 py-12 bg-background sm:px-10">
-        <div className="mb-8 flex items-center gap-2 lg:hidden">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
-            <ChefHat className="h-4 w-4 text-white" />
-          </div>
-          <span className="text-base font-semibold tracking-tight">
-            ChefOnDemand
+      {/* RIGHT — form */}
+      <main className="relative flex flex-1 flex-col items-center justify-center bg-gradient-to-b from-primary-50/60 to-white px-4 py-10 sm:px-10">
+        <Link href="/" className="mb-8 flex items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-700">
+            <ChefHat className="h-5 w-5 text-white" aria-hidden="true" />
           </span>
+          <span className="text-base font-bold tracking-tight text-foreground">ChefOnDemand</span>
+        </Link>
+        <div className="w-full max-w-md animate-fade-in rounded-3xl border border-border bg-white p-6 shadow-card-lg sm:p-8">
+          {children}
         </div>
-        <div className="w-full max-w-sm">{children}</div>
       </main>
     </div>
   )

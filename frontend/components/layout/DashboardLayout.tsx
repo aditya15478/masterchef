@@ -2,39 +2,31 @@
 
 import * as React from 'react'
 import { cn } from '@/lib/utils'
-import { Navbar } from './Navbar'
-import { Sidebar } from './Sidebar'
+import { Navbar, MobileTabBar } from './Navbar'
 
 interface DashboardLayoutProps {
   children: React.ReactNode
   className?: string
 }
 
+/**
+ * App shell: sticky top navigation (desktop) + bottom tab bar (mobile).
+ * The previous sidebar shell is kept in Sidebar.tsx / frontend_backup_original_ui.
+ */
 export function DashboardLayout({ children, className }: DashboardLayoutProps) {
-  const [mobileSidebarOpen, setMobileSidebarOpen] = React.useState(false)
-  const [sidebarExpanded, setSidebarExpanded] = React.useState(false)
-
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar onMenuToggle={() => setMobileSidebarOpen(v => !v)} />
-      <Sidebar
-        mobileOpen={mobileSidebarOpen}
-        onMobileClose={() => setMobileSidebarOpen(false)}
-        onExpand={() => setSidebarExpanded(true)}
-        onCollapse={() => setSidebarExpanded(false)}
-      />
-
+    <div className="min-h-screen bg-white">
+      <Navbar />
       <main
         className={cn(
-          sidebarExpanded ? 'md:ml-[220px]' : 'md:ml-16',
-          'transition-[margin-left] duration-[280ms] ease-[cubic-bezier(0.4,0,0.2,1)]',
-          'mt-14 px-4 py-6 sm:px-6 lg:px-8',
-          'min-h-[calc(100vh-3.5rem)]',
+          'page-container pt-24 pb-28 md:pb-12',
+          'min-h-screen',
           className,
         )}
       >
         {children}
       </main>
+      <MobileTabBar />
     </div>
   )
 }

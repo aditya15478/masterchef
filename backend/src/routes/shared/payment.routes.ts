@@ -81,6 +81,14 @@ router.get(
     paymentController.getMyPayments(req, res, next),
 );
 
+/** GET /api/v1/payments/wallet — any authenticated user */
+router.get(
+  '/wallet',
+  authenticate,
+  (req: Request, res: Response, next: NextFunction) =>
+    paymentController.getWallet(req, res, next),
+);
+
 /** GET /api/v1/payments/:id — any authenticated user */
 router.get(
   '/:id',

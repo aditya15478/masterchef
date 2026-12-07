@@ -171,6 +171,11 @@ function BookingsTable({ bookings }: BookingsTableProps) {
               {/* Status */}
               <td className="px-4 py-3">
                 <BookingStatusBadge status={booking.bookingStatus} />
+                {booking.bookingStatus === BookingStatus.CANCELLED && booking.cancellationReason && (
+                  <p className="mt-1 max-w-[220px] text-xs text-muted-foreground" title={booking.cancellationReason}>
+                    <span className="font-semibold text-red-600">Cancelled by {booking.cancelledBy?.toLowerCase()}:</span> {booking.cancellationReason}
+                  </p>
+                )}
               </td>
 
               {/* Price */}

@@ -38,6 +38,7 @@ const userPublicSelect = {
   isVerified: true,
   isSuspended: true,
   notificationPrefs: true,
+  walletBalance: true,
   createdAt: true,
   updatedAt: true,
 } satisfies Prisma.UserSelect;

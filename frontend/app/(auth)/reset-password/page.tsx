@@ -63,7 +63,7 @@ export default function ResetPasswordPage() {
     return (
       <div className="flex flex-col gap-5 text-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+          <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
             Invalid reset link
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
@@ -76,7 +76,7 @@ export default function ResetPasswordPage() {
         </Button>
         <Link
           href="/login"
-          className="inline-flex items-center justify-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+          className="inline-flex items-center justify-center gap-1.5 text-sm text-muted-foreground hover:text-primary-700 transition-colors"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to sign in
@@ -90,11 +90,11 @@ export default function ResetPasswordPage() {
   if (success) {
     return (
       <div className="flex flex-col items-center gap-5 text-center">
-        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary-100 ring-8 ring-primary-50">
           <ShieldCheck className="h-7 w-7 text-primary" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+          <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
             Password updated
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
@@ -132,7 +132,8 @@ export default function ResetPasswordPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">
+        <p className="eyebrow mb-2">Account recovery</p>
+        <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
           Choose a new password
         </h1>
         <p className="mt-1.5 text-sm text-muted-foreground">
@@ -244,7 +245,7 @@ export default function ResetPasswordPage() {
 
       <Link
         href="/login"
-        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary-700 transition-colors"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         Back to sign in

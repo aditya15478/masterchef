@@ -354,6 +354,67 @@ export class PaymentService {
   }
 
   /**
+   * Wallet balance + recent transactions (cancellation penalties, etc.).
+   */
+  async getWallet(userId: string) {
+    const [user, transactions] = await Promise.all([
+      prisma.user.findUnique({ where: { id: userId }, select: { walletBalance: true } }),
+      prisma.walletTransaction.findMany({
+        where: { userId },
+        orderBy: { createdAt: 'desc' },
+        take: 50,
+      }),
+    ]);
+    return { balance: user?.walletBalance ?? 0, transactions };
+  }
+
+  /**
+   * Refund the customer when a booking is cancelled.
+   * Refunds `refundAmount` (payment amount minus any cancellation fee) through
+   * the original gateway and marks the payment REFUNDED. No-op when the customer
+   * never completed payment or there is nothing to refund.
+   * Throws (so the caller can abort the cancellation) if the gateway refuses.
+   */
+  async refundForCancellation(
+    bookingId: string,
+    refundAmount: number,
+    reason: string,
+  ): Promise<void> {
+    const payment = await paymentRepository.findByBookingId(bookingId);
+    if (!payment || payment.paymentStatus !== PaymentStatus.COMPLETED || refundAmount <= 0) {
+      return;
+    }
+
+    try {
+      if (payment.paymentMethod === PaymentMethod.STRIPE && payment.transactionId) {
+        await getStripe().refunds.create({
+          payment_intent: payment.transactionId,
+          amount: Math.round(refundAmount * 100),
+          reason: 'requested_by_customer',
+        });
+      } else if (payment.paymentMethod === PaymentMethod.RAZORPAY && payment.transactionId) {
+        await getRazorpay().payments.refund(payment.transactionId, {
+          amount: Math.round(refundAmount * 100),
+          notes: { reason },
+        });
+      }
+    } catch (err) {
+      logger.error('[PaymentService] Cancellation refund failed', {
+        bookingId,
+        error: (err as Error).message,
+      });
+      throw new AppError(
+        'The refund could not be processed right now. Your booking has not been cancelled - please try again.',
+        HTTP_STATUS.BAD_REQUEST,
+        'REFUND_FAILED',
+      );
+    }
+
+    await paymentRepository.updateStatus(payment.id, PaymentStatus.REFUNDED);
+    logger.info('[PaymentService] Cancellation refund issued', { bookingId, refundAmount });
+  }
+
+  /**
    * Process a refund for a booking (admin action).
    */
   async refund(bookingId: string, reason: string): Promise<Payment> {

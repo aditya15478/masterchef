@@ -21,7 +21,7 @@ export function PasswordChecklist({ password }: { password: string }) {
   if (!password) return null
 
   return (
-    <ul className="mt-1 flex flex-col gap-0.5" aria-live="polite">
+    <ul className="mt-2 flex flex-col gap-1 rounded-xl bg-primary-50 p-3" aria-live="polite">
       {RULES.map(({ label, test }) => {
         const met = test(password)
         return (
@@ -29,7 +29,7 @@ export function PasswordChecklist({ password }: { password: string }) {
             key={label}
             className={cn(
               'flex items-center gap-1.5 text-xs transition-colors',
-              met ? 'text-emerald-600' : 'text-muted-foreground',
+              met ? 'text-primary-700 font-medium' : 'text-muted-foreground',
             )}
           >
             {met ? (

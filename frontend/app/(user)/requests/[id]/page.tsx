@@ -92,7 +92,7 @@ export default function RequestDetailPage() {
   if (!request) {
     return (
       <DashboardLayout>
-        <div className="py-20 text-center text-muted-foreground">Request not found.</div>
+        <div className="mx-auto max-w-md rounded-3xl border border-border bg-muted py-16 text-center text-muted-foreground">Request not found.</div>
       </DashboardLayout>
     )
   }
@@ -104,18 +104,21 @@ export default function RequestDetailPage() {
         <button
           type="button"
           onClick={() => router.back()}
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Back
         </button>
 
         {/* Header */}
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <Utensils className="h-6 w-6 text-primary" aria-hidden="true" />
+        <div className="flex flex-wrap items-start justify-between gap-4 rounded-3xl border border-border bg-muted p-5 sm:p-6">
+          <div className="flex items-center gap-4">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-white shadow-glow">
+              <Utensils className="h-6 w-6" aria-hidden="true" />
+            </span>
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-foreground">
+              <p className="eyebrow">Request</p>
+              <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
                 {request.dishName}
               </h1>
               {request.cuisine && (
@@ -130,26 +133,26 @@ export default function RequestDetailPage() {
           {/* Main */}
           <div className="space-y-6 lg:col-span-3">
             {/* Details card */}
-            <Card className="shadow-card">
+            <Card className="rounded-2xl shadow-card">
               <CardHeader>
                 <CardTitle>Request Details</CardTitle>
               </CardHeader>
               <CardContent>
-                <dl className="grid grid-cols-2 gap-4 text-sm">
-                  <div className="flex items-center gap-2">
-                    <Calendar className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+                  <div className="flex items-center gap-2.5 rounded-xl bg-muted px-3 py-2.5">
+                    <Calendar className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                     <dd className="tabular-nums text-foreground">{fmt(request.date)}</dd>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Clock className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <div className="flex items-center gap-2.5 rounded-xl bg-muted px-3 py-2.5">
+                    <Clock className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                     <dd className="text-foreground">{request.time}</dd>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Users className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <div className="flex items-center gap-2.5 rounded-xl bg-muted px-3 py-2.5">
+                    <Users className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                     <dd className="text-foreground">{request.peopleCount} guests</dd>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <IndianRupee className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <div className="flex items-center gap-2.5 rounded-xl bg-muted px-3 py-2.5">
+                    <IndianRupee className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                     <dd className="font-semibold tabular-nums text-foreground">
                       Budget: ₹{request.budget.toLocaleString('en-IN')}
                     </dd>
@@ -170,7 +173,7 @@ export default function RequestDetailPage() {
                         {request.ingredientsList.map((ing) => (
                           <span
                             key={ing}
-                            className="rounded-full bg-brand-muted px-2.5 py-0.5 text-xs text-foreground"
+                            className="rounded-full bg-primary-50 px-3 py-1 text-xs font-medium text-primary-800 ring-1 ring-primary-200"
                           >
                             {ing}
                           </span>
@@ -187,9 +190,9 @@ export default function RequestDetailPage() {
           {/* Sidebar — Chef accept/reject */}
           {user?.role === Role.CHEF && request.status === RequestStatus.OPEN && (
             <div className="lg:col-span-2">
-              <Card className="shadow-card sticky top-20">
+              <Card className="sticky top-28 rounded-2xl border-primary-200 shadow-card-md">
                 <CardHeader>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2.5 rounded-xl bg-muted px-3 py-2.5">
                     <ChefHat className="h-5 w-5 text-primary" aria-hidden="true" />
                     <CardTitle>Respond to this request</CardTitle>
                   </div>

@@ -24,25 +24,25 @@ const NEXT_STEPS = [
     icon: MessageSquare,
     title: 'Chat with the customer',
     desc: 'Coordinate arrival time, parking, and any final cooking preferences.',
-    color: 'bg-violet-100 text-violet-600',
+    color: 'bg-primary-100 text-primary-700',
   },
   {
     icon: Clock,
     title: 'Prepare & arrive on time',
     desc: 'Arrive 10–15 mins early to review the kitchen before you start cooking.',
-    color: 'bg-blue-100 text-blue-600',
+    color: 'bg-primary-100 text-primary-700',
   },
   {
     icon: ChefHat,
     title: 'Cook your best',
     desc: 'Deliver an unforgettable experience — your reviews depend on it.',
-    color: 'bg-amber-100 text-amber-600',
+    color: 'bg-primary-100 text-primary-700',
   },
   {
     icon: CheckCircle2,
     title: 'Session complete → get paid',
     desc: 'Mark the session complete and your earnings are released instantly.',
-    color: 'bg-emerald-100 text-emerald-600',
+    color: 'bg-primary text-white',
   },
 ]
 
@@ -88,16 +88,16 @@ export default function OfferSentPage() {
 
           {/* ── Success icon ── */}
           <div className="relative mt-4 flex h-24 w-24 items-center justify-center">
-            <span className="absolute inset-0 rounded-full bg-primary/10 animate-ping opacity-25" />
-            <span className="absolute inset-2 rounded-full bg-primary/15" />
-            <span className="relative flex h-full w-full items-center justify-center rounded-full bg-gradient-to-br from-primary-600 to-secondary-600 shadow-lg shadow-primary/30">
+            <span className="absolute inset-0 rounded-full bg-primary-200 animate-ping opacity-40" />
+            <span className="absolute inset-2 rounded-full bg-primary-100" />
+            <span className="relative flex h-full w-full items-center justify-center rounded-full bg-gradient-to-br from-primary-500 to-primary-700 shadow-glow">
               <CheckCircle2 className="h-11 w-11 text-white" strokeWidth={2} />
             </span>
           </div>
 
           {/* ── Headline ── */}
           <div className="text-center">
-            <h1 className="text-2xl font-extrabold tracking-tight text-foreground">Request Accepted!</h1>
+            <h1 className="font-display text-3xl font-extrabold tracking-tight text-foreground">Request <span className="gradient-text">Accepted!</span></h1>
             <p className="mt-2 text-sm text-muted-foreground max-w-sm leading-relaxed">
               You&rsquo;ve accepted{' '}
               <span className="font-semibold text-foreground">{dish}</span>.{' '}
@@ -107,7 +107,7 @@ export default function OfferSentPage() {
 
           {/* ── Earnings summary card ── */}
           {priceRaw > 0 && (
-            <div className="w-full rounded-2xl border border-primary/25 bg-primary/5 p-5">
+            <div className="w-full rounded-3xl border border-primary-200 bg-primary-50 p-5 shadow-card">
               <div className="flex items-center gap-2 mb-4">
                 <IndianRupee className="h-4 w-4 text-primary" />
                 <p className="text-sm font-semibold text-foreground">Your earnings</p>
@@ -126,9 +126,9 @@ export default function OfferSentPage() {
                   </div>
                 ))}
 
-                <div className="mt-1 border-t border-primary/20 pt-3 flex items-center justify-between">
+                <div className="mt-1 border-t border-primary-200 pt-3 flex items-center justify-between">
                   <span className="font-bold text-foreground">You take home</span>
-                  <span className="text-xl font-extrabold text-primary tabular-nums">{fmt(earnings)}</span>
+                  <span className="font-display text-2xl font-extrabold text-primary tabular-nums">{fmt(earnings)}</span>
                 </div>
               </div>
 
@@ -155,7 +155,7 @@ export default function OfferSentPage() {
                         <Icon className="h-4 w-4" />
                       </div>
                       {i < NEXT_STEPS.length - 1 && (
-                        <div className="w-0.5 flex-1 min-h-[24px] bg-brand-border my-1" />
+                        <div className="w-0.5 flex-1 min-h-[24px] bg-primary-200 my-1" />
                       )}
                     </div>
                     <div className="pb-5 pt-1.5 min-w-0">
@@ -169,7 +169,7 @@ export default function OfferSentPage() {
           </div>
 
           {/* ── Pro tips ── */}
-          <div className="w-full rounded-2xl border border-brand-border bg-brand-surface/40 p-4">
+          <div className="w-full rounded-2xl border border-border bg-muted p-5">
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
               Pro tips
             </p>

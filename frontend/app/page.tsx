@@ -19,6 +19,8 @@ import {
   Twitter,
   Menu,
   X,
+  Flame,
+  BadgeCheck,
 } from 'lucide-react'
 
 // ─── Static data ──────────────────────────────────────────────────────────────
@@ -90,72 +92,96 @@ const CUISINES = [
   'Bengali',
 ]
 
+const CHEF_HIGHLIGHTS = [
+  { name: 'Chef Arjun', specialty: 'Continental & Tasting Menus', city: 'Mumbai', rating: '4.9' },
+  { name: 'Chef Rohan', specialty: 'Live Cooking Stations', city: 'Bangalore', rating: '4.9' },
+  { name: 'Chef Meera', specialty: 'South Indian & Kerala', city: 'Chennai', rating: '5.0' },
+  { name: 'Chef Imran', specialty: 'Mughlai & Awadhi', city: 'Delhi', rating: '4.8' },
+]
+
+const TESTIMONIALS = [
+  {
+    name: 'Priya Sharma',
+    location: 'Mumbai',
+    rating: 5,
+    text: 'Hired Chef Arjun for my parents’ anniversary dinner. He cooked a 7-course continental menu and my mother said it was better than any restaurant she had been to. Absolutely brilliant.',
+  },
+  {
+    name: 'Rahul Mehta',
+    location: 'Delhi',
+    rating: 5,
+    text: 'We have a toddler with dietary restrictions and finding someone who could handle that was a nightmare. The chef we booked prepared the most beautiful South Indian spread while keeping everything allergen-safe.',
+  },
+  {
+    name: 'Ananya Krishnan',
+    location: 'Bangalore',
+    rating: 5,
+    text: 'Used this for a corporate lunch at my home office. 12 people, diverse preferences, live cooking station. Chef Rohan handled it perfectly. The team was genuinely impressed.',
+  },
+]
+
+const FOCUS =
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+
+const BTN_PRIMARY = `inline-flex items-center justify-center gap-2 rounded-full bg-primary-700 font-semibold text-white shadow-card-md transition-all hover:-translate-y-0.5 hover:bg-primary-800 hover:shadow-card-lg ${FOCUS}`
+const BTN_OUTLINE = `inline-flex items-center justify-center gap-2 rounded-full border border-primary-200 bg-white font-semibold text-primary-800 shadow-card transition-all hover:-translate-y-0.5 hover:bg-primary-50 hover:shadow-card-md ${FOCUS}`
+
 // ─── Components ───────────────────────────────────────────────────────────────
 
 function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false)
 
+  const links = [
+    { href: '#how-it-works', label: 'How it works' },
+    { href: '#features', label: 'Features' },
+    { href: '/chefs', label: 'Browse Chefs' },
+  ]
+
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-brand-border bg-brand-ground/90 backdrop-blur-md">
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-white/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        {/* Logo */}
-        <Link
-          href="/"
-          className="flex items-center gap-2 focus-visible:outline-primary-600"
-        >
-          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-primary-600">
+        <Link href="/" className={`flex items-center gap-2 rounded-lg ${FOCUS}`}>
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-700 shadow-glow">
             <ChefHat className="h-5 w-5 text-white" aria-hidden="true" />
           </span>
-          <span className="text-[15px] font-700 tracking-tight text-foreground">
-            Chef<span className="text-primary-600">OnDemand</span>
+          <span className="text-base font-extrabold tracking-tight text-foreground">
+            Chef<span className="text-primary-700">OnDemand</span>
           </span>
         </Link>
 
-        {/* Nav links — desktop */}
-        <nav className="hidden items-center gap-6 text-sm font-medium text-muted-foreground md:flex">
-          <Link
-            href="#how-it-works"
-            className="transition-colors hover:text-foreground"
-          >
-            How it works
-          </Link>
-          <Link
-            href="#features"
-            className="transition-colors hover:text-foreground"
-          >
-            Features
-          </Link>
-          <Link
-            href="/chefs"
-            className="transition-colors hover:text-foreground"
-          >
-            Browse Chefs
-          </Link>
+        <nav className="hidden items-center gap-1 text-sm font-medium text-muted-foreground md:flex">
+          {links.map(({ href, label }) => (
+            <Link
+              key={label}
+              href={href}
+              className="rounded-full px-4 py-2 transition-colors hover:bg-primary-50 hover:text-primary-800"
+            >
+              {label}
+            </Link>
+          ))}
         </nav>
 
-        {/* CTA — desktop */}
         <div className="flex items-center gap-3">
           <Link
             href="/login"
-            className="hidden text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:block md:block"
+            className="hidden rounded-full px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-primary-50 hover:text-primary-800 md:block"
           >
             Log in
           </Link>
           <Link
             href="/register"
-            className="hidden h-9 items-center gap-1.5 rounded-md bg-primary-600 px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 md:inline-flex"
+            className={`hidden h-10 px-5 text-sm md:inline-flex ${BTN_PRIMARY}`}
           >
             Get started
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
 
-          {/* Hamburger — mobile only */}
           <button
             type="button"
             aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileMenuOpen}
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="flex h-9 w-9 items-center justify-center rounded-md border border-brand-border text-muted-foreground transition-colors hover:bg-brand-surface md:hidden"
+            className={`flex h-10 w-10 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:bg-primary-50 md:hidden ${FOCUS}`}
           >
             {mobileMenuOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -166,44 +192,25 @@ function Navbar() {
         </div>
       </div>
 
-      {/* Mobile dropdown menu */}
       {mobileMenuOpen && (
-        <div className="border-t border-brand-border bg-card px-4 py-4 shadow-card md:hidden">
-          <nav className="flex flex-col gap-1 text-sm font-medium text-muted-foreground">
-            <Link
-              href="#how-it-works"
-              onClick={() => setMobileMenuOpen(false)}
-              className="rounded-md px-3 py-2.5 transition-colors hover:bg-brand-ground hover:text-foreground"
-            >
-              How it works
-            </Link>
-            <Link
-              href="#features"
-              onClick={() => setMobileMenuOpen(false)}
-              className="rounded-md px-3 py-2.5 transition-colors hover:bg-brand-ground hover:text-foreground"
-            >
-              Features
-            </Link>
-            <Link
-              href="/chefs"
-              onClick={() => setMobileMenuOpen(false)}
-              className="rounded-md px-3 py-2.5 transition-colors hover:bg-brand-ground hover:text-foreground"
-            >
-              Browse Chefs
-            </Link>
-            <Link
-              href="/login"
-              onClick={() => setMobileMenuOpen(false)}
-              className="rounded-md px-3 py-2.5 transition-colors hover:bg-brand-ground hover:text-foreground"
-            >
-              Log in
-            </Link>
+        <div className="animate-fade-in border-t border-border bg-white px-4 py-4 shadow-card-lg md:hidden">
+          <nav className="flex flex-col gap-1 text-sm font-medium text-foreground">
+            {[...links, { href: '/login', label: 'Log in' }].map(({ href, label }) => (
+              <Link
+                key={label}
+                href={href}
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-xl px-3 py-2.5 transition-colors hover:bg-primary-50 hover:text-primary-800"
+              >
+                {label}
+              </Link>
+            ))}
           </nav>
-          <div className="mt-3 border-t border-brand-border pt-3">
+          <div className="mt-3 border-t border-border pt-3">
             <Link
               href="/register"
               onClick={() => setMobileMenuOpen(false)}
-              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary-600 px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+              className={`h-11 w-full px-4 text-sm ${BTN_PRIMARY}`}
             >
               Get started
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -215,92 +222,127 @@ function Navbar() {
   )
 }
 
+function SectionHeader({
+  eyebrow,
+  title,
+  subtitle,
+  center = false,
+}: {
+  eyebrow: string
+  title: string
+  subtitle?: string
+  center?: boolean
+}) {
+  return (
+    <div className={`mb-12 max-w-xl ${center ? 'mx-auto text-center' : ''}`}>
+      <p className="eyebrow mb-3">{eyebrow}</p>
+      <h2 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+        {title}
+      </h2>
+      {subtitle && (
+        <p className="mt-3 text-base leading-relaxed text-muted-foreground">{subtitle}</p>
+      )}
+    </div>
+  )
+}
+
+function HeroVisual() {
+  return (
+    <div className="relative mx-auto w-full max-w-md lg:max-w-none" aria-hidden="true">
+      <div className="absolute inset-0 -z-10 translate-x-6 translate-y-6 rounded-[2.5rem] bg-primary-100" />
+      <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-primary-600 via-primary-700 to-primary-900 p-8 shadow-card-xl sm:p-10">
+        <div className="absolute -right-10 -top-10 h-48 w-48 rounded-full bg-white/10" />
+        <div className="absolute -bottom-16 -left-10 h-56 w-56 rounded-full bg-primary-500/30" />
+        <div className="relative flex min-h-[320px] flex-col items-center justify-center text-center text-white sm:min-h-[400px]">
+          <span className="flex h-24 w-24 items-center justify-center rounded-full bg-white/15 ring-8 ring-white/10">
+            <ChefHat className="h-12 w-12" />
+          </span>
+          <p className="mt-6 text-2xl font-extrabold">Your table, our chef</p>
+          <p className="mt-2 max-w-[16rem] text-sm text-primary-100">
+            Menus planned, groceries sourced, kitchen left spotless.
+          </p>
+        </div>
+      </div>
+
+      {/* Floating cards */}
+      <div className="absolute -left-3 top-10 flex animate-slide-up items-center gap-3 rounded-2xl bg-white p-3 pr-5 shadow-card-lg sm:-left-8">
+        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-100 text-primary-700">
+          <BadgeCheck className="h-5 w-5" />
+        </span>
+        <span>
+          <span className="block text-sm font-bold text-foreground">Verified chef</span>
+          <span className="block text-xs text-muted-foreground">Background checked</span>
+        </span>
+      </div>
+      <div className="absolute -right-2 bottom-10 flex items-center gap-3 rounded-2xl bg-white p-3 pr-5 shadow-card-lg sm:-right-6">
+        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-100 text-primary-700">
+          <Star className="h-5 w-5 fill-current" />
+        </span>
+        <span>
+          <span className="block text-sm font-bold text-foreground">4.9 average</span>
+          <span className="block text-xs text-muted-foreground">2,400+ bookings</span>
+        </span>
+      </div>
+    </div>
+  )
+}
+
 function HeroSection() {
   return (
-    <section className="relative overflow-hidden bg-brand-ground pb-20 pt-16 sm:pt-24">
-      {/* Decorative warm gradient blob */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-40 -top-40 h-[600px] w-[600px] rounded-full bg-primary-600/8 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-20 -left-20 h-[400px] w-[400px] rounded-full bg-secondary-500/10 blur-3xl"
-      />
-
+    <section className="surface-hero relative overflow-hidden pb-16 pt-12 sm:pb-24 sm:pt-20">
+      <div aria-hidden="true" className="bg-dots pointer-events-none absolute inset-0 opacity-40" />
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="mx-auto max-w-3xl text-center">
-          {/* Eyebrow */}
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary-600/20 bg-primary-600/8 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-widest text-primary-700">
-            <Sparkles className="h-3 w-3" aria-hidden="true" />
-            Professional home dining
+        <div className="grid items-center gap-14 lg:grid-cols-[1.1fr_0.9fr]">
+          <div>
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-primary-100 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-primary-800">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              Professional home dining
+            </div>
+
+            <h1 className="mb-6 text-4xl font-extrabold leading-[1.08] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+              Restaurant-quality meals,{' '}
+              <span className="gradient-text">cooked in your kitchen</span>
+            </h1>
+
+            <p className="mb-9 max-w-xl text-lg leading-relaxed text-muted-foreground">
+              Book a verified chef who arrives at your home, cooks your custom menu, and leaves
+              your kitchen spotless. From weeknight dinners to milestone celebrations.
+            </p>
+
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Link href="/register" className={`h-13 px-8 py-3.5 text-base ${BTN_PRIMARY}`}>
+                Book a chef
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link href="/register?role=CHEF" className={`px-8 py-3.5 text-base ${BTN_OUTLINE}`}>
+                <ChefHat className="h-4 w-4 text-primary-700" aria-hidden="true" />
+                Join as a chef
+              </Link>
+            </div>
+
+            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-3">
+              {['No subscription fees', 'Pay only when you book', 'Verified chefs only'].map(
+                (t) => (
+                  <li key={t} className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                    <CheckCircle2 className="h-4 w-4 text-primary-600" aria-hidden="true" />
+                    {t}
+                  </li>
+                ),
+              )}
+            </ul>
           </div>
 
-          {/* Headline */}
-          <h1 className="mb-6 text-4xl font-800 leading-[1.12] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-            Restaurant-quality meals,{' '}
-            <span className="gradient-text">cooked in your kitchen</span>
-          </h1>
-
-          {/* Sub-headline */}
-          <p className="mx-auto mb-10 max-w-xl text-lg leading-relaxed text-muted-foreground">
-            Book a verified chef who arrives at your home, cooks your custom
-            menu, and leaves your kitchen spotless. From weeknight dinners to
-            milestone celebrations.
-          </p>
-
-          {/* CTAs */}
-          <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-            <Link
-              href="/register"
-              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary-600 px-8 text-base font-semibold text-white shadow-card-md transition-all hover:bg-primary-700 hover:shadow-card-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 sm:w-auto"
-            >
-              Book a chef
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/register?role=CHEF"
-              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg border border-brand-border bg-card px-8 text-base font-medium text-foreground shadow-card transition-colors hover:bg-brand-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 sm:w-auto"
-            >
-              <ChefHat className="h-4 w-4 text-primary-600" aria-hidden="true" />
-              Join as a chef
-            </Link>
-          </div>
-
-          {/* Social proof */}
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
-            <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-              <CheckCircle2
-                className="h-4 w-4 text-primary-600"
-                aria-hidden="true"
-              />
-              No subscription fees
-            </div>
-            <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-              <CheckCircle2
-                className="h-4 w-4 text-primary-600"
-                aria-hidden="true"
-              />
-              Pay only when you book
-            </div>
-            <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-              <CheckCircle2
-                className="h-4 w-4 text-primary-600"
-                aria-hidden="true"
-              />
-              Verified chefs only
-            </div>
-          </div>
+          <HeroVisual />
         </div>
 
         {/* Stats strip */}
-        <div className="mx-auto mt-16 grid max-w-3xl grid-cols-2 gap-4 sm:grid-cols-4">
+        <div className="mt-16 grid grid-cols-2 gap-4 sm:grid-cols-4">
           {STATS.map(({ value, label }) => (
             <div
               key={label}
-              className="rounded-xl border border-brand-border bg-card px-5 py-5 text-center shadow-card"
+              className="rounded-2xl border border-border bg-white px-5 py-5 text-center shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-lg"
             >
-              <p className="tabular-nums text-2xl font-800 tracking-tight text-foreground">
+              <p className="tabular-nums text-3xl font-extrabold tracking-tight text-primary-700">
                 {value}
               </p>
               <p className="mt-1 text-[13px] text-muted-foreground">{label}</p>
@@ -314,57 +356,53 @@ function HeroSection() {
 
 function FeaturesSection() {
   return (
-    <section id="features" className="bg-card py-20 sm:py-24">
+    <section id="features" className="bg-white py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        {/* Header */}
-        <div className="mb-14 max-w-lg">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary-600">
-            Why ChefOnDemand
-          </p>
-          <h2 className="text-3xl font-800 tracking-tight text-foreground sm:text-4xl">
-            Every detail handled, every time
-          </h2>
-          <p className="mt-3 text-base leading-relaxed text-muted-foreground">
-            We built the platform so you can focus on enjoying the food, not
-            coordinating logistics.
-          </p>
-        </div>
+        <SectionHeader
+          eyebrow="Why ChefOnDemand"
+          title="Every detail handled, every time"
+          subtitle="We built the platform so you can focus on enjoying the food, not coordinating logistics."
+        />
 
-        {/* Feature grid */}
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map(({ icon: Icon, title, description }) => (
             <div
               key={title}
-              className="group rounded-xl border border-brand-border bg-brand-ground p-6 transition-shadow hover:shadow-card-md"
+              className="group rounded-3xl border border-border bg-white p-6 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-lg"
             >
-              <span className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-primary-600/10 text-primary-600 transition-colors group-hover:bg-primary-600 group-hover:text-white">
+              <span className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-full bg-primary-100 text-primary-700 transition-colors group-hover:bg-primary-700 group-hover:text-white">
                 <Icon className="h-5 w-5" aria-hidden="true" />
               </span>
-              <h3 className="mb-2 text-[15px] font-700 text-foreground">
-                {title}
-              </h3>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                {description}
-              </p>
+              <h3 className="mb-2 text-base font-bold text-foreground">{title}</h3>
+              <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>
             </div>
           ))}
         </div>
+      </div>
+    </section>
+  )
+}
 
-        {/* Cuisine tags */}
-        <div className="mt-16 rounded-2xl border border-brand-border bg-brand-ground p-8">
-          <p className="mb-5 text-sm font-semibold text-foreground">
-            Cuisines on the platform
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {CUISINES.map((cuisine) => (
-              <span
-                key={cuisine}
-                className="rounded-full border border-brand-border bg-card px-3.5 py-1.5 text-sm text-muted-foreground"
-              >
-                {cuisine}
-              </span>
-            ))}
-          </div>
+function CuisinesSection() {
+  return (
+    <section className="surface-mint py-20 sm:py-24">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <SectionHeader
+          eyebrow="Cuisines"
+          title="Whatever you are craving"
+          subtitle="Twelve regional and international cuisines, cooked by chefs who specialise in them."
+          center
+        />
+        <div className="flex flex-wrap justify-center gap-3">
+          {CUISINES.map((cuisine) => (
+            <span
+              key={cuisine}
+              className="inline-flex items-center gap-2 rounded-full border border-primary-200 bg-white px-5 py-2.5 text-sm font-semibold text-primary-800 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-md"
+            >
+              <Flame className="h-3.5 w-3.5 text-primary-600" aria-hidden="true" />
+              {cuisine}
+            </span>
+          ))}
         </div>
       </div>
     </section>
@@ -373,64 +411,79 @@ function FeaturesSection() {
 
 function HowItWorksSection() {
   return (
-    <section
-      id="how-it-works"
-      className="bg-brand-ground py-20 sm:py-24"
-    >
+    <section id="how-it-works" className="bg-white py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        {/* Header */}
-        <div className="mb-14 max-w-lg">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary-600">
-            How it works
-          </p>
-          <h2 className="text-3xl font-800 tracking-tight text-foreground sm:text-4xl">
-            A chef at your table in three steps
-          </h2>
-        </div>
+        <SectionHeader
+          eyebrow="How it works"
+          title="A chef at your table in three steps"
+        />
 
-        {/* Steps */}
-        <div className="relative grid gap-8 sm:grid-cols-3">
-          {/* Connector line — visible on sm+ */}
-          <div
-            aria-hidden="true"
-            className="absolute left-0 right-0 top-6 hidden h-px bg-brand-border sm:block"
-            style={{ left: '8%', right: '8%' }}
-          />
-
+        <div className="relative grid gap-6 sm:grid-cols-3">
           {STEPS.map(({ step, detail }, idx) => (
-            <div key={step} className="relative">
-              {/* Step badge */}
-              <div className="relative mb-5 flex items-center gap-4">
-                <span className="z-10 inline-flex h-12 w-12 items-center justify-center rounded-full border-2 border-brand-border bg-card text-sm font-700 tabular-nums text-primary-600 shadow-card">
-                  {String(idx + 1).padStart(2, '0')}
-                </span>
-              </div>
-
-              <h3 className="mb-2 text-lg font-700 text-foreground">{step}</h3>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                {detail}
-              </p>
+            <div
+              key={step}
+              className="relative rounded-3xl bg-muted p-7 transition-all hover:-translate-y-0.5 hover:shadow-card-lg"
+            >
+              <span className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-full bg-primary-700 text-sm font-bold tabular-nums text-white shadow-glow">
+                {String(idx + 1).padStart(2, '0')}
+              </span>
+              <h3 className="mb-2 text-lg font-bold text-foreground">{step}</h3>
+              <p className="text-sm leading-relaxed text-muted-foreground">{detail}</p>
             </div>
           ))}
         </div>
+      </div>
+    </section>
+  )
+}
 
-        {/* Bottom CTA */}
-        <div className="mt-14 flex flex-col items-start gap-4 rounded-2xl border border-primary-600/20 bg-primary-600/5 p-8 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-lg font-700 text-foreground">
-              Ready to book your first chef?
-            </p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Join 2,400+ households already using ChefOnDemand.
-            </p>
+function ChefsSection() {
+  return (
+    <section className="bg-white pb-20 sm:pb-24">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="mb-12 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-xl">
+            <p className="eyebrow mb-3">Chef highlights</p>
+            <h2 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+              Meet some of our chefs
+            </h2>
           </div>
           <Link
-            href="/register"
-            className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg bg-primary-600 px-6 text-sm font-semibold text-white shadow-card-md transition-colors hover:bg-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+            href="/chefs"
+            className={`inline-flex items-center gap-1.5 rounded-full text-sm font-semibold text-primary-700 hover:text-primary-900 ${FOCUS}`}
           >
-            Get started — it&apos;s free
+            Browse all chefs
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
+        </div>
+
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {CHEF_HIGHLIGHTS.map(({ name, specialty, city, rating }) => (
+            <div
+              key={name}
+              className="overflow-hidden rounded-3xl border border-border bg-white shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-lg"
+            >
+              <div className="flex h-32 items-center justify-center bg-gradient-to-br from-primary-100 to-primary-50">
+                <span className="flex h-16 w-16 items-center justify-center rounded-full bg-primary-700 text-white shadow-glow">
+                  <ChefHat className="h-8 w-8" aria-hidden="true" />
+                </span>
+              </div>
+              <div className="p-5">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-base font-bold text-foreground">{name}</h3>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-primary-50 px-2 py-0.5 text-xs font-semibold text-primary-800">
+                    <Star className="h-3 w-3 fill-amber-400 text-amber-400" aria-hidden="true" />
+                    {rating}
+                  </span>
+                </div>
+                <p className="mt-1 text-sm text-muted-foreground">{specialty}</p>
+                <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <MapPin className="h-3.5 w-3.5 text-primary-600" aria-hidden="true" />
+                  {city}
+                </p>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </section>
@@ -438,56 +491,20 @@ function HowItWorksSection() {
 }
 
 function TestimonialsSection() {
-  const testimonials = [
-    {
-      name: 'Priya Sharma',
-      location: 'Mumbai',
-      rating: 5,
-      text: 'Hired Chef Arjun for my parents&apos; anniversary dinner. He cooked a 7-course continental menu and my mother said it was better than any restaurant she had been to. Absolutely brilliant.',
-    },
-    {
-      name: 'Rahul Mehta',
-      location: 'Delhi',
-      rating: 5,
-      text: 'We have a toddler with dietary restrictions and finding someone who could handle that was a nightmare. The chef we booked prepared the most beautiful South Indian spread while keeping everything allergen-safe.',
-    },
-    {
-      name: 'Ananya Krishnan',
-      location: 'Bangalore',
-      rating: 5,
-      text: 'Used this for a corporate lunch at my home office. 12 people, diverse preferences, live cooking station. Chef Rohan handled it perfectly. The team was genuinely impressed.',
-    },
-  ]
-
   return (
-    <section className="bg-card py-20 sm:py-24">
+    <section className="surface-mint py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="mb-14 max-w-lg">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary-600">
-            Guest stories
-          </p>
-          <h2 className="text-3xl font-800 tracking-tight text-foreground sm:text-4xl">
-            What our guests say
-          </h2>
-        </div>
+        <SectionHeader eyebrow="Guest stories" title="What our guests say" center />
 
-        <div className="grid gap-6 sm:grid-cols-3">
-          {testimonials.map(({ name, location, rating, text }) => (
+        <div className="grid gap-6 md:grid-cols-3">
+          {TESTIMONIALS.map(({ name, location, rating, text }) => (
             <figure
               key={name}
-              className="flex flex-col rounded-xl border border-brand-border bg-brand-ground p-6"
+              className="flex flex-col rounded-3xl border border-border bg-white p-7 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-lg"
             >
-              {/* Stars */}
-              <div
-                className="mb-4 flex gap-0.5"
-                aria-label={`${rating} out of 5 stars`}
-              >
+              <div className="mb-4 flex gap-0.5" aria-label={`${rating} out of 5 stars`}>
                 {Array.from({ length: rating }).map((_, i) => (
-                  <Star
-                    key={i}
-                    className="h-4 w-4 fill-secondary-500 text-secondary-500"
-                    aria-hidden="true"
-                  />
+                  <Star key={i} className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden="true" />
                 ))}
               </div>
 
@@ -495,15 +512,15 @@ function TestimonialsSection() {
                 {text}
               </blockquote>
 
-              <figcaption className="mt-5 flex items-center gap-3 border-t border-brand-border pt-5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-600/15 text-xs font-700 text-primary-700">
+              <figcaption className="mt-6 flex items-center gap-3 border-t border-border pt-5">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-100 text-xs font-bold text-primary-800">
                   {name
                     .split(' ')
                     .map((n) => n[0])
                     .join('')}
                 </div>
                 <div>
-                  <p className="text-[13px] font-600 text-foreground">{name}</p>
+                  <p className="text-[13px] font-semibold text-foreground">{name}</p>
                   <p className="text-xs text-muted-foreground">{location}</p>
                 </div>
               </figcaption>
@@ -517,22 +534,19 @@ function TestimonialsSection() {
 
 function ChefCTASection() {
   return (
-    <section className="bg-brand-ground py-20 sm:py-24">
+    <section className="bg-white py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="overflow-hidden rounded-2xl bg-zinc-900">
+        <div className="overflow-hidden rounded-3xl border border-primary-100 bg-muted shadow-card-md">
           <div className="grid lg:grid-cols-2">
-            {/* Content */}
-            <div className="p-6 sm:p-10 lg:p-14">
-              <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-primary-400">
-                For chefs
-              </p>
-              <h2 className="mb-4 text-3xl font-800 leading-tight tracking-tight text-white">
+            <div className="p-7 sm:p-10 lg:p-14">
+              <p className="eyebrow mb-3">For chefs</p>
+              <h2 className="mb-4 text-3xl font-extrabold leading-tight tracking-tight text-foreground">
                 Grow your culinary career on your own schedule
               </h2>
-              <p className="mb-8 text-base leading-relaxed text-white/70">
-                Set your availability, define your specialties, and accept only
-                the bookings that work for you. ChefOnDemand handles payments,
-                scheduling, and client communication — you cook.
+              <p className="mb-8 text-base leading-relaxed text-muted-foreground">
+                Set your availability, define your specialties, and accept only the bookings that
+                work for you. ChefOnDemand handles payments, scheduling, and client communication —
+                you cook.
               </p>
 
               <ul className="mb-10 space-y-3">
@@ -542,64 +556,44 @@ function ChefCTASection() {
                   'Build your public profile and rating',
                   'In-app chat with every client',
                 ].map((benefit) => (
-                  <li
-                    key={benefit}
-                    className="flex items-center gap-3 text-sm text-white/80"
-                  >
-                    <CheckCircle2
-                      className="h-4 w-4 shrink-0 text-primary-500"
-                      aria-hidden="true"
-                    />
+                  <li key={benefit} className="flex items-center gap-3 text-sm text-foreground">
+                    <CheckCircle2 className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
                     {benefit}
                   </li>
                 ))}
               </ul>
 
               <div className="flex flex-wrap gap-3">
-                <Link
-                  href="/register?role=CHEF"
-                  className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary-600 px-6 text-sm font-semibold text-white shadow-card-md transition-colors hover:bg-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
-                >
+                <Link href="/register?role=CHEF" className={`h-11 px-6 text-sm ${BTN_PRIMARY}`}>
                   Apply as a chef
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
-                <Link
-                  href="#how-it-works"
-                  className="inline-flex h-11 items-center gap-2 rounded-lg border border-white/20 px-6 text-sm font-medium text-white/80 transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                >
+                <Link href="#how-it-works" className={`h-11 px-6 text-sm ${BTN_OUTLINE}`}>
                   Learn more
                 </Link>
               </div>
             </div>
 
-            {/* Stats panel */}
-            <div className="flex flex-col justify-center gap-6 border-t border-white/10 p-6 sm:p-10 lg:border-l lg:border-t-0 lg:p-14">
+            <div className="flex flex-col justify-center gap-6 bg-primary-700 p-7 text-white sm:p-10 lg:p-14">
               <div>
-                <p className="tabular-nums text-4xl font-800 text-white">
-                  ₹45,000+
-                </p>
-                <p className="mt-1 text-sm text-white/60">
+                <p className="tabular-nums text-4xl font-extrabold">₹45,000+</p>
+                <p className="mt-1 text-sm text-primary-100">
                   Average monthly earnings for active chefs
                 </p>
               </div>
-              <div className="h-px bg-white/10" />
+              <div className="h-px bg-white/20" />
               <div>
-                <p className="tabular-nums text-4xl font-800 text-white">
-                  340+
-                </p>
-                <p className="mt-1 text-sm text-white/60">
+                <p className="tabular-nums text-4xl font-extrabold">340+</p>
+                <p className="mt-1 text-sm text-primary-100">
                   Chefs already earning on the platform
                 </p>
               </div>
-              <div className="h-px bg-white/10" />
+              <div className="h-px bg-white/20" />
               <div className="flex items-start gap-3">
-                <Users
-                  className="mt-0.5 h-5 w-5 shrink-0 text-primary-400"
-                  aria-hidden="true"
-                />
-                <p className="text-sm leading-relaxed text-white/60">
-                  Chefs in Delhi, Mumbai, Bangalore, Hyderabad, Pune, Chennai
-                  and 12 more cities are booking daily.
+                <Users className="mt-0.5 h-5 w-5 shrink-0 text-primary-200" aria-hidden="true" />
+                <p className="text-sm leading-relaxed text-primary-100">
+                  Chefs in Delhi, Mumbai, Bangalore, Hyderabad, Pune, Chennai and 12 more cities
+                  are booking daily.
                 </p>
               </div>
             </div>
@@ -610,30 +604,54 @@ function ChefCTASection() {
   )
 }
 
-function Footer() {
+function FinalCTASection() {
   return (
-    <footer className="border-t border-brand-border bg-card">
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+    <section className="bg-primary-700 py-16 text-white sm:py-20">
+      <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 px-4 text-center sm:px-6">
+        <h2 className="max-w-2xl text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+          Ready to book your first chef?
+        </h2>
+        <p className="max-w-xl text-base text-primary-100">
+          Join 2,400+ households already using ChefOnDemand.
+        </p>
+        <Link
+          href="/register"
+          className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-8 text-base font-semibold text-primary-800 shadow-card-lg transition-all hover:-translate-y-0.5 hover:bg-primary-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-700"
+        >
+          Get started — it&apos;s free
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      </div>
+    </section>
+  )
+}
+
+function Footer() {
+  const linkCls = 'transition-colors hover:text-primary-700'
+  const headCls = 'mb-4 text-xs font-semibold uppercase tracking-widest text-foreground'
+  const socialCls = `flex h-9 w-9 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700 ${FOCUS}`
+
+  return (
+    <footer className="border-t border-border bg-white">
+      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-          {/* Brand */}
           <div>
             <div className="mb-4 flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-primary-600">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary-700">
                 <ChefHat className="h-4 w-4 text-white" aria-hidden="true" />
               </span>
-              <span className="text-sm font-700 text-foreground">
-                Chef<span className="text-primary-600">OnDemand</span>
+              <span className="text-sm font-extrabold text-foreground">
+                Chef<span className="text-primary-700">OnDemand</span>
               </span>
             </div>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              India&apos;s premier marketplace for booking professional chefs at
-              home.
+              India&apos;s premier marketplace for booking professional chefs at home.
             </p>
-            <div className="mt-4 flex gap-3">
+            <div className="mt-5 flex gap-3">
               <a
                 href="https://instagram.com"
                 aria-label="Instagram"
-                className="flex h-8 w-8 items-center justify-center rounded-md border border-brand-border text-muted-foreground transition-colors hover:border-primary-600/40 hover:text-primary-600"
+                className={socialCls}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -642,7 +660,7 @@ function Footer() {
               <a
                 href="https://twitter.com"
                 aria-label="Twitter / X"
-                className="flex h-8 w-8 items-center justify-center rounded-md border border-brand-border text-muted-foreground transition-colors hover:border-primary-600/40 hover:text-primary-600"
+                className={socialCls}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -651,11 +669,8 @@ function Footer() {
             </div>
           </div>
 
-          {/* Platform */}
           <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-foreground">
-              Platform
-            </p>
+            <p className={headCls}>Platform</p>
             <ul className="space-y-2.5 text-sm text-muted-foreground">
               {[
                 { label: 'Browse chefs', href: '/chefs' },
@@ -664,10 +679,7 @@ function Footer() {
                 { label: 'Pricing', href: '#how-it-works' },
               ].map(({ label, href }) => (
                 <li key={label}>
-                  <Link
-                    href={href}
-                    className="transition-colors hover:text-foreground"
-                  >
+                  <Link href={href} className={linkCls}>
                     {label}
                   </Link>
                 </li>
@@ -675,11 +687,8 @@ function Footer() {
             </ul>
           </div>
 
-          {/* For Chefs */}
           <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-foreground">
-              For chefs
-            </p>
+            <p className={headCls}>For chefs</p>
             <ul className="space-y-2.5 text-sm text-muted-foreground">
               {[
                 { label: 'Apply to join', href: '/register?role=CHEF' },
@@ -688,10 +697,7 @@ function Footer() {
                 { label: 'Chef dashboard', href: '/dashboard' },
               ].map(({ label, href }) => (
                 <li key={label}>
-                  <Link
-                    href={href}
-                    className="transition-colors hover:text-foreground"
-                  >
+                  <Link href={href} className={linkCls}>
                     {label}
                   </Link>
                 </li>
@@ -699,27 +705,18 @@ function Footer() {
             </ul>
           </div>
 
-          {/* Contact */}
           <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-foreground">
-              Contact
-            </p>
+            <p className={headCls}>Contact</p>
             <ul className="space-y-2.5 text-sm text-muted-foreground">
               <li className="flex items-center gap-2">
-                <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <a
-                  href="mailto:support@chefondemand.in"
-                  className="transition-colors hover:text-foreground"
-                >
+                <Mail className="h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
+                <a href="mailto:support@chefondemand.in" className={linkCls}>
                   support@chefondemand.in
                 </a>
               </li>
               <li className="flex items-center gap-2">
-                <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <a
-                  href="tel:+918000000000"
-                  className="transition-colors hover:text-foreground"
-                >
+                <Phone className="h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
+                <a href="tel:+918000000000" className={linkCls}>
                   +91 80000 00000
                 </a>
               </li>
@@ -727,23 +724,16 @@ function Footer() {
           </div>
         </div>
 
-        {/* Bottom bar */}
-        <div className="mt-10 flex flex-col gap-3 border-t border-brand-border pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-muted-foreground">
-            &copy; {new Date().getFullYear()} ChefOnDemand Technologies Pvt.
-            Ltd. All rights reserved.
+            &copy; {new Date().getFullYear()} ChefOnDemand Technologies Pvt. Ltd. All rights
+            reserved.
           </p>
           <div className="flex gap-5 text-xs text-muted-foreground">
-            <Link
-              href="/privacy"
-              className="transition-colors hover:text-foreground"
-            >
+            <Link href="/privacy" className={linkCls}>
               Privacy Policy
             </Link>
-            <Link
-              href="/terms"
-              className="transition-colors hover:text-foreground"
-            >
+            <Link href="/terms" className={linkCls}>
               Terms of Service
             </Link>
           </div>
@@ -762,9 +752,12 @@ export default function LandingPage() {
       <main>
         <HeroSection />
         <FeaturesSection />
+        <CuisinesSection />
         <HowItWorksSection />
+        <ChefsSection />
         <TestimonialsSection />
         <ChefCTASection />
+        <FinalCTASection />
       </main>
       <Footer />
     </>

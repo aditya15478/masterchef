@@ -28,12 +28,12 @@ const ACCENT_CLASSES: Record<
   NonNullable<StatsCardProps['accent']>,
   { bg: string; text: string }
 > = {
-  orange: { bg: 'bg-orange-100 dark:bg-orange-900/30', text: 'text-orange-600 dark:text-orange-400' },
-  amber:  { bg: 'bg-amber-100 dark:bg-amber-900/30',  text: 'text-amber-600 dark:text-amber-400' },
-  green:  { bg: 'bg-green-100 dark:bg-green-900/30',  text: 'text-green-600 dark:text-green-400' },
-  blue:   { bg: 'bg-blue-100 dark:bg-blue-900/30',    text: 'text-blue-600 dark:text-blue-400' },
-  red:    { bg: 'bg-red-100 dark:bg-red-900/30',      text: 'text-red-600 dark:text-red-400' },
-  purple: { bg: 'bg-purple-100 dark:bg-purple-900/30',text: 'text-purple-600 dark:text-purple-400' },
+  orange: { bg: 'bg-primary-100', text: 'text-primary-700' },
+  amber:  { bg: 'bg-amber-50',    text: 'text-amber-600' },
+  green:  { bg: 'bg-primary-100', text: 'text-primary-700' },
+  blue:   { bg: 'bg-primary-100', text: 'text-primary-700' },
+  red:    { bg: 'bg-red-50',      text: 'text-red-600' },
+  purple: { bg: 'bg-primary-100', text: 'text-primary-700' },
 }
 
 // ── StatsCard ─────────────────────────────────────────────────
@@ -54,11 +54,11 @@ export function StatsCard({
   const isDown = change !== undefined && change < 0
 
   return (
-    <Card className={cn('shadow-card hover:shadow-card-md transition-shadow duration-200', className)}>
+    <Card className={cn('rounded-2xl shadow-card hover:-translate-y-0.5 hover:shadow-card-md transition-all duration-200', className)}>
       <CardContent className="p-4 sm:p-6">
         <div className="flex items-start justify-between gap-4">
           {/* Icon */}
-          <div className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-lg', bg)}>
+          <div className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-full', bg)}>
             <Icon className={cn('h-5 w-5', text)} aria-hidden="true" />
           </div>
 
@@ -67,9 +67,9 @@ export function StatsCard({
             <span
               className={cn(
                 'inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-medium tabular-nums',
-                isUp   && 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
-                isDown && 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
-                !isUp && !isDown && 'bg-brand-muted text-muted-foreground',
+                isUp   && 'bg-primary-50 text-primary-700 border border-primary-200',
+                isDown && 'bg-red-50 text-red-700 border border-red-200',
+                !isUp && !isDown && 'bg-muted text-muted-foreground border border-border',
               )}
             >
               {isUp   && <TrendingUp  className="h-3 w-3" aria-hidden="true" />}
@@ -82,7 +82,7 @@ export function StatsCard({
 
         {/* Value + title */}
         <div className="mt-4 space-y-1">
-          <p className="truncate text-xl font-bold tabular-nums tracking-tight text-foreground sm:text-2xl">
+          <p className="truncate font-display text-2xl font-bold tabular-nums tracking-tight text-foreground sm:text-3xl">
             {value}
           </p>
           <p className="text-sm font-medium text-muted-foreground">{title}</p>

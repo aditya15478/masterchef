@@ -50,7 +50,7 @@ export function RequestCard({
   return (
     <Card
       className={cn(
-        'shadow-card hover:shadow-card-md transition-shadow duration-200',
+        'overflow-hidden rounded-2xl border-border/70 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card-lg',
         className,
       )}
     >
@@ -58,21 +58,23 @@ export function RequestCard({
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <Utensils className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-              <h3 className="truncate text-sm font-semibold text-foreground">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary">
+                <Utensils className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <h3 className="truncate font-display text-base font-semibold text-foreground">
                 {request.dishName}
               </h3>
             </div>
             {request.cuisine && (
-              <p className="mt-0.5 text-xs text-muted-foreground pl-6">{request.cuisine} cuisine</p>
+              <p className="mt-1 pl-[46px] text-xs text-muted-foreground">{request.cuisine} cuisine</p>
             )}
           </div>
           <StatusBadge status={request.status} className="shrink-0" />
         </div>
 
         {/* Meta grid */}
-        <dl className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <dl className="mt-4 grid grid-cols-2 gap-2.5 rounded-xl bg-muted p-3">
           <div className="flex items-center gap-1.5">
             <Calendar className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
             <dt className="sr-only">Date</dt>
@@ -96,7 +98,7 @@ export function RequestCard({
           <div className="flex items-center gap-1.5">
             <IndianRupee className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
             <dt className="sr-only">Budget</dt>
-            <dd className="text-xs font-semibold tabular-nums text-foreground">
+            <dd className="text-sm font-semibold tabular-nums text-primary-800">
               {request.budget.toLocaleString('en-IN')}
             </dd>
           </div>
@@ -109,7 +111,7 @@ export function RequestCard({
             {request.ingredientsList.slice(0, 5).map((ing) => (
               <span
                 key={ing}
-                className="rounded-full bg-brand-muted px-2 py-0.5 text-xs text-foreground"
+                className="rounded-full bg-primary-50 px-2.5 py-0.5 text-xs text-primary-800"
               >
                 {ing}
               </span>
@@ -130,7 +132,7 @@ export function RequestCard({
                 size="sm"
                 variant="outline"
                 onClick={() => setShowDetails(true)}
-                className="h-7 w-full gap-1.5 px-3 text-xs"
+                className="w-full gap-1.5"
               >
                 <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                 Open
@@ -140,7 +142,7 @@ export function RequestCard({
                   size="sm"
                   disabled={isActioning}
                   onClick={() => onAccept?.(request)}
-                  className="h-7 flex-1 gap-1.5 px-3 text-xs"
+                  className="flex-1 gap-1.5"
                 >
                   {isActioning ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -154,7 +156,7 @@ export function RequestCard({
                   variant="outline"
                   disabled={isActioning}
                   onClick={() => onReject?.(request)}
-                  className="h-7 flex-1 gap-1.5 px-3 text-xs text-destructive hover:text-destructive"
+                  className="flex-1 gap-1.5 text-destructive hover:text-destructive"
                 >
                   <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
                   Reject
@@ -166,10 +168,10 @@ export function RequestCard({
           <div className="mt-4 flex items-center gap-2">
             <Link
               href={`/requests/${request.id}`}
-              className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+              className="ml-auto inline-flex items-center gap-1 rounded-full bg-primary-50 px-3.5 py-1.5 text-sm font-medium text-primary-800 transition-colors hover:bg-primary-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               View Details
-              <ArrowRight className="h-3 w-3" aria-hidden="true" />
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
         )}

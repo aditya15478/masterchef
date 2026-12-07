@@ -111,67 +111,59 @@ function ChefGridCard({ chef, onPostRequest }: ChefGridCardProps) {
   const extraCount         = chef.specialties.length - visibleSpecialties.length
 
   return (
-    <Card className="flex flex-col shadow-sm transition-shadow duration-200 hover:shadow-md focus-within:shadow-md">
-      <CardContent className="flex flex-1 flex-col gap-4 p-5">
+    <Card className="group flex flex-col overflow-hidden rounded-2xl border-border/70 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card-lg focus-within:shadow-card-lg">
+      <div className="h-16 bg-gradient-to-br from-primary-100 via-primary-50 to-white" aria-hidden="true" />
+      <CardContent className="-mt-9 flex flex-1 flex-col gap-4 p-5 pt-0">
 
-        {/* Top row: avatar + name + availability */}
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <Avatar className="h-12 w-12 shrink-0">
-              <AvatarImage
-                src={chef.user?.profileImage ?? undefined}
-                alt={name}
-              />
-              <AvatarFallback className="text-sm font-semibold">
-                {getInitials(name)}
-              </AvatarFallback>
-            </Avatar>
-
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-foreground">
-                {name}
-              </p>
-              <p className="truncate text-xs text-muted-foreground">
-                {email}
-              </p>
-            </div>
-          </div>
-
-          <AvailabilityDot status={chef.availabilityStatus} />
+        <div className="flex items-end justify-between gap-3">
+          <Avatar className="h-[72px] w-[72px] shrink-0 border-4 border-white shadow-card">
+            <AvatarImage
+              src={chef.user?.profileImage ?? undefined}
+              alt={name}
+            />
+            <AvatarFallback className="bg-primary-100 text-lg font-semibold text-primary-800">
+              {getInitials(name)}
+            </AvatarFallback>
+          </Avatar>
+          <span className="mb-1 rounded-full bg-white px-2.5 py-1 shadow-sm ring-1 ring-border">
+            <AvailabilityDot status={chef.availabilityStatus} />
+          </span>
         </div>
 
-        {/* Rating row */}
-        <div className="flex items-center gap-2">
-          <Star
-            className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-400"
-            aria-hidden="true"
-          />
-          <span className="text-sm font-medium tabular-nums text-foreground">
+        <div className="min-w-0">
+          <p className="truncate font-display text-base font-semibold text-foreground">
+            {name}
+          </p>
+          <p className="truncate text-xs text-muted-foreground">
+            {email}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-sm font-semibold tabular-nums text-amber-700">
+            <Star
+              className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-400"
+              aria-hidden="true"
+            />
             {chef.rating.toFixed(1)}
-            <span className="font-normal text-muted-foreground"> / 5</span>
           </span>
           <span className="text-xs text-muted-foreground">
             ({chef.reviewsCount.toLocaleString('en-IN')}{' '}
             {chef.reviewsCount === 1 ? 'review' : 'reviews'})
           </span>
-        </div>
-
-        {/* Experience badge */}
-        <div>
-          <Badge variant="secondary" className="gap-1.5 text-xs">
+          <Badge variant="secondary" className="ml-auto gap-1.5 rounded-full text-xs">
             <ChefHat className="h-3 w-3 shrink-0" aria-hidden="true" />
-            {chef.experienceYears} yr{chef.experienceYears !== 1 ? 's' : ''} experience
+            {chef.experienceYears} yr{chef.experienceYears !== 1 ? 's' : ''}
           </Badge>
         </div>
 
-        {/* Specialties */}
         {chef.specialties.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {visibleSpecialties.map((specialty) => (
               <Badge
                 key={specialty}
                 variant="outline"
-                className="text-xs font-normal"
+                className="rounded-full border-primary-200 bg-primary-50 text-xs font-normal text-primary-800"
               >
                 {specialty}
               </Badge>
@@ -184,17 +176,14 @@ function ChefGridCard({ chef, onPostRequest }: ChefGridCardProps) {
           </div>
         )}
 
-        {/* Spacer so button always sits at the bottom */}
         <div className="flex-1" />
 
-        {/* CTA */}
         <Button
-          size="sm"
           className="w-full gap-2"
           onClick={() => onPostRequest(chef.userId)}
           aria-label={`Book ${name}`}
         >
-          <Utensils className="h-3.5 w-3.5" aria-hidden="true" />
+          <Utensils className="h-4 w-4" aria-hidden="true" />
           Book Chef
         </Button>
       </CardContent>
@@ -315,21 +304,21 @@ export default function ChefsPage() {
 
         {/* Page header */}
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            Browse Chefs
+          <p className="eyebrow">Marketplace</p>
+          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+            Browse <span className="gradient-text">Chefs</span>
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-2 max-w-xl text-sm text-muted-foreground sm:text-base">
             Discover talented chefs available to cook for you.
           </p>
         </div>
 
         {/* Search + filters */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-2xl border border-border bg-muted p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
 
-          {/* Search bar */}
-          <div className="relative w-full sm:max-w-xs">
+          <div className="relative w-full sm:max-w-sm">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
               aria-hidden="true"
             />
             <Input
@@ -337,17 +326,16 @@ export default function ChefsPage() {
               placeholder="Search by name or specialty…"
               value={searchInput}
               onChange={handleSearchChange}
-              className="pl-9"
+              className="bg-white pl-10"
               aria-label="Search chefs"
             />
           </div>
 
-          {/* Availability filter — hidden while a search query is active */}
           {!isSearchActive && (
             <div
               role="group"
               aria-label="Filter by availability"
-              className="flex items-center gap-1"
+              className="flex flex-wrap items-center gap-2"
             >
               {FILTER_BUTTONS.map((btn) => (
                 <button
@@ -355,10 +343,10 @@ export default function ChefsPage() {
                   onClick={() => handleAvailabilityChange(btn.value)}
                   aria-pressed={availability === btn.value}
                   className={cn(
-                    'rounded-md px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    'rounded-full px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     availability === btn.value
-                      ? 'bg-primary text-primary-foreground shadow-sm'
-                      : 'bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground',
+                      ? 'bg-primary text-primary-foreground shadow-card'
+                      : 'bg-white text-muted-foreground ring-1 ring-border hover:bg-primary-50 hover:text-primary-800',
                   )}
                 >
                   {btn.label}
@@ -370,7 +358,7 @@ export default function ChefsPage() {
 
         {/* Result summary */}
         {!loading && (
-          <p className="text-xs text-muted-foreground" aria-live="polite">
+          <p className="text-sm text-muted-foreground" aria-live="polite">
             {isSearchActive
               ? `${totalCount} result${totalCount !== 1 ? 's' : ''} for "${debouncedSearch}"`
               : `${totalCount} chef${totalCount !== 1 ? 's' : ''} found`}
@@ -407,7 +395,7 @@ export default function ChefsPage() {
           />
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {chefs.map((chef) => (
                 <ChefGridCard
                   key={chef.id}

@@ -98,8 +98,8 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
-        display: ['var(--font-inter)', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        display: ['var(--font-display)', 'var(--font-sans)', 'system-ui', 'sans-serif'],
       },
       borderRadius: {
         sm: '0.25rem',
@@ -111,13 +111,11 @@ const config: Config = {
         '3xl': '2rem',
       },
       boxShadow: {
-        card: '0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.04)',
-        'card-md':
-          '0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.05)',
-        'card-lg':
-          '0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.05)',
-        'card-xl':
-          '0 20px 25px -5px rgb(0 0 0 / 0.08), 0 8px 10px -6px rgb(0 0 0 / 0.04)',
+        card: '0 1px 2px 0 rgb(21 128 61 / 0.05), 0 1px 3px 0 rgb(15 23 20 / 0.05)',
+        'card-md': '0 6px 16px -4px rgb(21 128 61 / 0.10), 0 2px 6px -2px rgb(15 23 20 / 0.05)',
+        'card-lg': '0 14px 32px -8px rgb(21 128 61 / 0.16), 0 4px 10px -4px rgb(15 23 20 / 0.06)',
+        'card-xl': '0 28px 56px -12px rgb(21 128 61 / 0.20), 0 8px 16px -8px rgb(15 23 20 / 0.08)',
+        glow: '0 8px 24px -6px rgb(21 128 61 / 0.45)',
       },
       animation: {
         'fade-in': 'fadeIn 0.4s ease-out forwards',

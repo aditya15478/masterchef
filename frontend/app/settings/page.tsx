@@ -182,17 +182,18 @@ export default function SettingsPage() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-2xl space-y-6">
+      <div className="mx-auto max-w-3xl space-y-6">
         {/* Header */}
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">Settings</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="eyebrow">Preferences</p>
+          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">Settings</h1>
+          <p className="mt-1.5 text-sm text-muted-foreground">
             Manage your account preferences and security.
           </p>
         </div>
 
         {/* Tab strip */}
-        <div role="tablist" className="flex gap-1 overflow-x-auto scrollbar-hide border-b border-border">
+        <div role="tablist" aria-label="Settings sections" className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
           {TABS.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -200,12 +201,12 @@ export default function SettingsPage() {
               aria-selected={activeTab === id}
               onClick={() => setActiveTab(id)}
               className={cn(
-                'flex items-center gap-1.5 whitespace-nowrap px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shrink-0',
+                'flex items-center gap-1.5 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shrink-0',
                 activeTab === id
-                  ? 'border-b-2 border-primary text-primary'
-                  : 'text-muted-foreground hover:text-foreground',
-                id === 'danger' && activeTab === 'danger' && 'border-red-500 text-red-600 dark:text-red-400',
-                id === 'danger' && activeTab !== 'danger' && 'hover:text-red-600 dark:hover:text-red-400',
+                  ? 'border-primary bg-primary text-white shadow-card'
+                  : 'border-border bg-white text-muted-foreground hover:border-primary/40 hover:bg-primary-50 hover:text-primary',
+                id === 'danger' && activeTab === 'danger' && 'border-red-500 bg-red-600 text-white',
+                id === 'danger' && activeTab !== 'danger' && 'hover:border-red-300 hover:bg-red-50 hover:text-red-600',
               )}
             >
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -216,9 +217,9 @@ export default function SettingsPage() {
 
         {/* Account tab */}
         {activeTab === 'account' && (
-          <Card className="shadow-card" role="tabpanel">
+          <Card className="rounded-2xl border-border bg-white shadow-card" role="tabpanel">
             <CardHeader>
-              <CardTitle>Account Details</CardTitle>
+              <CardTitle className="font-display">Account Details</CardTitle>
               <CardDescription>Update your email address and phone number.</CardDescription>
             </CardHeader>
             <CardContent>
@@ -261,9 +262,9 @@ export default function SettingsPage() {
 
         {/* Security tab */}
         {activeTab === 'security' && (
-          <Card className="shadow-card" role="tabpanel">
+          <Card className="rounded-2xl border-border bg-white shadow-card" role="tabpanel">
             <CardHeader>
-              <CardTitle>Change Password</CardTitle>
+              <CardTitle className="font-display">Change Password</CardTitle>
               <CardDescription>
                 Use a strong password at least 8 characters long.
               </CardDescription>
@@ -356,9 +357,9 @@ export default function SettingsPage() {
 
         {/* Notifications tab */}
         {activeTab === 'notifications' && (
-          <Card className="shadow-card" role="tabpanel">
+          <Card className="rounded-2xl border-border bg-white shadow-card" role="tabpanel">
             <CardHeader>
-              <CardTitle>Notification Preferences</CardTitle>
+              <CardTitle className="font-display">Notification Preferences</CardTitle>
               <CardDescription>
                 Choose which notifications you want to receive.
                 {savingPrefs && (
@@ -385,14 +386,14 @@ export default function SettingsPage() {
                       aria-label={`Toggle ${label}`}
                       onClick={() => savePrefs(key, !prefs[key])}
                       className={cn(
-                        'relative inline-flex h-5 w-9 shrink-0 rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-                        prefs[key] ? 'bg-primary' : 'bg-muted',
+                        'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+                        prefs[key] ? 'bg-primary' : 'bg-primary-100',
                       )}
                     >
                       <span
                         className={cn(
-                          'pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform',
-                          prefs[key] ? 'translate-x-4' : 'translate-x-0',
+                          'pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-card transition-transform',
+                          prefs[key] ? 'translate-x-5' : 'translate-x-0',
                         )}
                         aria-hidden="true"
                       />
@@ -406,22 +407,22 @@ export default function SettingsPage() {
 
         {/* Danger Zone tab */}
         {activeTab === 'danger' && (
-          <Card className="shadow-card border-red-200 dark:border-red-900/40" role="tabpanel">
+          <Card className="rounded-2xl border-red-200 bg-white shadow-card" role="tabpanel">
             <CardHeader>
               <div className="flex items-center gap-2">
-                <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400" aria-hidden="true" />
-                <CardTitle className="text-red-700 dark:text-red-400">Danger Zone</CardTitle>
+                <AlertTriangle className="h-5 w-5 text-red-600" aria-hidden="true" />
+                <CardTitle className="text-red-700">Danger Zone</CardTitle>
               </div>
               <CardDescription>
                 These actions are permanent and cannot be undone.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="rounded-lg border border-red-200 bg-red-50 p-4 dark:border-red-900/30 dark:bg-red-900/10">
-                <h3 className="text-sm font-semibold text-red-800 dark:text-red-300">
+              <div className="rounded-xl border border-red-200 bg-red-50 p-4">
+                <h3 className="text-sm font-semibold text-red-800">
                   Delete your account
                 </h3>
-                <p className="mt-1 text-sm text-red-700 dark:text-red-400">
+                <p className="mt-1 text-sm text-red-700">
                   This will permanently delete your account, all bookings, messages, and payment
                   history. This action cannot be reversed.
                 </p>
@@ -429,7 +430,7 @@ export default function SettingsPage() {
                 <div className="mt-4 space-y-2">
                   <Label
                     htmlFor="delete-confirm"
-                    className="text-xs text-red-700 dark:text-red-400"
+                    className="text-xs text-red-700"
                   >
                     Type <span className="font-mono font-bold">DELETE</span> to confirm
                   </Label>
@@ -438,10 +439,10 @@ export default function SettingsPage() {
                     value={deleteConfirm}
                     onChange={(e) => setDeleteConfirm(e.target.value)}
                     placeholder="DELETE"
-                    className="border-red-300 bg-white focus:ring-red-400 dark:border-red-900/50"
+                    className="border-red-300 bg-background focus:ring-red-400"
                     aria-describedby="delete-confirm-hint"
                   />
-                  <p id="delete-confirm-hint" className="text-[11px] text-red-600/70 dark:text-red-500/70">
+                  <p id="delete-confirm-hint" className="text-[11px] text-red-600/70">
                     This action is immediate and irreversible.
                   </p>
                 </div>

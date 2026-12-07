@@ -4,6 +4,7 @@ import * as React from 'react'
 import { useRouter } from 'next/navigation'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { BookingCard } from '@/components/bookings/BookingCard'
+import { CancelBookingDialog } from '@/components/bookings/CancelBookingDialog'
 import { Pagination } from '@/components/common/Pagination'
 import { EmptyState } from '@/components/common/EmptyState'
 import { LoadingSpinner } from '@/components/common/LoadingSpinner'
@@ -85,19 +86,21 @@ function BookingCalendar({ acceptedBookings }: { acceptedBookings: Booking[] }) 
   while (cells.length % 7 !== 0) cells.push(null)
 
   return (
-    <div className="rounded-2xl border border-brand-border bg-card p-4 select-none">
+    <div className="rounded-3xl border border-border bg-white p-5 shadow-card select-none">
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <button
           onClick={prevMonth}
-          className="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-brand-surface transition-colors"
+          aria-label="Previous month"
+          className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-primary-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <ChevronLeft className="h-4 w-4 text-muted-foreground" />
         </button>
-        <p className="text-sm font-semibold text-foreground">{monthName}</p>
+        <p className="font-display text-base font-semibold text-foreground">{monthName}</p>
         <button
           onClick={nextMonth}
-          className="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-brand-surface transition-colors"
+          aria-label="Next month"
+          className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-primary-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <ChevronRight className="h-4 w-4 text-muted-foreground" />
         </button>
@@ -127,9 +130,9 @@ function BookingCalendar({ acceptedBookings }: { acceptedBookings: Booking[] }) 
               <div
                 className={cn(
                   'flex h-8 w-8 items-center justify-center rounded-full text-xs font-medium transition-colors',
-                  isBooked && 'bg-primary text-white font-bold shadow-sm',
+                  isBooked && 'bg-primary text-white font-bold shadow-glow',
                   isToday && !isBooked && 'border-2 border-primary text-primary',
-                  !isBooked && !isToday && 'text-foreground hover:bg-brand-surface',
+                  !isBooked && !isToday && 'text-foreground hover:bg-primary-50',
                 )}
               >
                 {day}
@@ -140,7 +143,7 @@ function BookingCalendar({ acceptedBookings }: { acceptedBookings: Booking[] }) 
       </div>
 
       {/* Legend */}
-      <div className="mt-4 flex items-center gap-4 border-t border-brand-border pt-3">
+      <div className="mt-4 flex items-center gap-4 border-t border-border pt-3">
         <div className="flex items-center gap-1.5">
           <div className="h-3 w-3 rounded-full bg-primary" />
           <span className="text-xs text-muted-foreground">Booking confirmed</span>
@@ -218,10 +221,17 @@ export default function BookingsPage() {
 
   // ── Action handler ────────────────────────────────────────────
 
+  const [cancelTarget, setCancelTarget] = React.useState<string | null>(null)
+
   const handleAction = async (
     action: 'accept' | 'reject' | 'cancel' | 'start' | 'complete',
     bookingId: string,
   ) => {
+    // Cancelling goes through the confirmation dialog (shows refund / penalty first)
+    if (action === 'cancel') {
+      setCancelTarget(bookingId)
+      return
+    }
     const endpoint = `/api/v1/bookings/${bookingId}/${action}`
     try {
       await apiClient.post(endpoint)
@@ -248,8 +258,9 @@ export default function BookingsPage() {
       <div className="space-y-6">
         {/* Header */}
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">Bookings</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="eyebrow">{isChef ? 'Schedule' : 'Your sessions'}</p>
+          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">Bookings</h1>
+          <p className="mt-1.5 text-sm text-muted-foreground">
             {isChef
               ? 'Your confirmed and completed bookings.'
               : user?.role === Role.ADMIN
@@ -266,7 +277,7 @@ export default function BookingsPage() {
         {/* Tab strip */}
         <div
           role="tablist"
-          className="flex gap-1 overflow-x-auto scrollbar-hide border-b border-border pb-0"
+          className="flex gap-2 overflow-x-auto scrollbar-hide pb-1"
           aria-label="Filter bookings by status"
         >
           {tabs.map((tab) => (
@@ -276,10 +287,10 @@ export default function BookingsPage() {
               aria-selected={activeTab === tab.value}
               onClick={() => { setActiveTab(tab.value); setPage(1) }}
               className={cn(
-                'whitespace-nowrap px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shrink-0',
+                'whitespace-nowrap rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shrink-0',
                 activeTab === tab.value
-                  ? 'border-b-2 border-primary text-primary'
-                  : 'text-muted-foreground hover:text-foreground',
+                  ? 'border-primary bg-primary text-white shadow-card'
+                  : 'border-border bg-white text-muted-foreground hover:border-primary/40 hover:bg-primary-50 hover:text-primary',
               )}
             >
               {tab.label}
@@ -320,6 +331,13 @@ export default function BookingsPage() {
           </>
         )}
       </div>
+
+      <CancelBookingDialog
+        bookingId={cancelTarget}
+        open={cancelTarget !== null}
+        onOpenChange={(o) => { if (!o) setCancelTarget(null) }}
+        onCancelled={() => fetchBookings(activeTab, page)}
+      />
     </DashboardLayout>
   )
 }

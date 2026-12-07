@@ -22,15 +22,15 @@ export default function Error({ error, reset }: ErrorProps) {
   }, [error])
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-8 px-4 text-center">
+    <div className="flex min-h-screen flex-col items-center justify-center gap-8 bg-dots px-4 text-center">
       {/* Icon */}
-      <div className="flex h-20 w-20 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/20">
-        <AlertTriangle className="h-10 w-10 text-red-600 dark:text-red-400" aria-hidden="true" />
+      <div className="flex h-24 w-24 items-center justify-center rounded-full bg-red-50 ring-8 ring-red-50/60">
+        <AlertTriangle className="h-10 w-10 text-red-600" aria-hidden="true" />
       </div>
 
       {/* Copy */}
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold text-foreground">Something went wrong</h1>
+        <h1 className="font-display text-3xl font-bold tracking-tight text-foreground">Something went wrong</h1>
         <p className="max-w-sm text-sm text-muted-foreground">
           An unexpected error occurred. Try refreshing the page — if the problem
           persists, contact support.
@@ -47,7 +47,7 @@ export default function Error({ error, reset }: ErrorProps) {
         <button
           type="button"
           onClick={reset}
-          className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors"
+          className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white shadow-card-md hover:bg-primary-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors"
         >
           <RefreshCw className="h-4 w-4" aria-hidden="true" />
           Try again
@@ -55,7 +55,7 @@ export default function Error({ error, reset }: ErrorProps) {
 
         <Link
           href="/dashboard"
-          className="inline-flex items-center gap-2 rounded-md border border-border bg-background px-5 py-2.5 text-sm font-medium text-foreground hover:bg-brand-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors"
+          className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-6 py-3 text-sm font-semibold text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Back to dashboard

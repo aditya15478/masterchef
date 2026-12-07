@@ -39,12 +39,12 @@ function formatDate(iso: string): string {
 
 export function RecentBookings({ bookings, className }: RecentBookingsProps) {
   return (
-    <Card className={cn('shadow-card', className)}>
+    <Card className={cn('rounded-2xl shadow-card', className)}>
       <CardHeader className="flex flex-row items-center justify-between pb-3">
-        <CardTitle>Recent Bookings</CardTitle>
+        <CardTitle className="font-display">Recent Bookings</CardTitle>
         <Link
           href="/bookings"
-          className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+          className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold text-primary hover:bg-primary-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
         >
           View all
           <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -53,7 +53,7 @@ export function RecentBookings({ bookings, className }: RecentBookingsProps) {
 
       <CardContent className="px-6 pb-6 pt-0">
         {bookings.length === 0 ? (
-          <p className="py-6 text-center text-sm text-muted-foreground">
+          <p className="rounded-2xl bg-muted py-8 text-center text-sm text-muted-foreground">
             No bookings yet.
           </p>
         ) : (
@@ -65,14 +65,14 @@ export function RecentBookings({ bookings, className }: RecentBookingsProps) {
                 <li key={booking.id}>
                   <Link
                     href={`/bookings/${booking.id}`}
-                    className="flex items-center gap-3 py-3 hover:bg-brand-surface/60 -mx-2 px-2 rounded transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="flex items-center gap-3 py-3 hover:bg-primary-50/70 -mx-2 px-2 rounded-xl transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <Avatar className="h-8 w-8 shrink-0">
+                    <Avatar className="h-10 w-10 shrink-0">
                       <AvatarImage
                         src={otherParty?.profileImage ?? undefined}
                         alt={name}
                       />
-                      <AvatarFallback className="text-xs">
+                      <AvatarFallback className="bg-primary-100 text-xs font-semibold text-primary-700">
                         {initials(name)}
                       </AvatarFallback>
                     </Avatar>

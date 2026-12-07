@@ -93,6 +93,57 @@ export async function cancelBooking(
   return data
 }
 
+export interface CancellationPreview {
+  role: 'USER' | 'CHEF' | 'ADMIN'
+  /** false while the booking is still PENDING (chef has not accepted) */
+  wasAccepted: boolean
+  canCancel: boolean
+  hoursSinceAccepted: number
+  freeHoursRemaining: number
+  isFree: boolean
+  feePercent: number
+  tierLabel: string
+  agreedPrice: number
+  fee: number
+  /** What the customer gets back */
+  refundAmount: number
+  /** What is debited from the chef's wallet (chef cancelling only) */
+  walletPenalty: number
+  /** Fee taken from the customer's wallet (unpaid / pay-at-delivery bookings) */
+  walletDeduction: number
+  paymentMethod: string | null
+}
+
+/**
+ * What would cancelling cost right now? (fee, refund, chef wallet penalty)
+ */
+export async function getCancellationPreview(
+  bookingId: string,
+): Promise<ApiResponse<CancellationPreview>> {
+  const { data } = await apiClient.get<ApiResponse<CancellationPreview>>(
+    `/api/v1/bookings/${bookingId}/cancellation-preview`,
+  )
+  return data
+}
+
+export interface WalletTransaction {
+  id: string
+  bookingId: string | null
+  type: 'CANCELLATION_PENALTY' | 'EARNING' | 'ADJUSTMENT'
+  amount: number
+  description: string
+  createdAt: string
+}
+
+export async function getWallet(): Promise<
+  ApiResponse<{ balance: number; transactions: WalletTransaction[] }>
+> {
+  const { data } = await apiClient.get<
+    ApiResponse<{ balance: number; transactions: WalletTransaction[] }>
+  >('/api/v1/payments/wallet')
+  return data
+}
+
 /**
  * Chef marks the session as started (IN_PROGRESS).
  */

@@ -89,7 +89,8 @@ export default function LoginPage() {
     <div className="flex flex-col gap-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">
+        <p className="eyebrow mb-2">Sign in</p>
+        <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
           Welcome back
         </h1>
         <p className="mt-1.5 text-sm text-muted-foreground">
@@ -169,7 +170,7 @@ export default function LoginPage() {
           <input
             id="rememberMe"
             type="checkbox"
-            className="h-4 w-4 rounded border-brand-border accent-primary focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-4 w-4 rounded border-border accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             {...register('rememberMe')}
           />
           <Label htmlFor="rememberMe" className="text-sm font-normal cursor-pointer">

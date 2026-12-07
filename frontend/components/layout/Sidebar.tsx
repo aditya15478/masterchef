@@ -254,7 +254,7 @@ export function Sidebar({ mobileOpen, onMobileClose, onExpand, onCollapse }: Sid
           />
 
           {/* Drawer panel — solid white in light mode, solid dark in dark mode */}
-          <nav className="absolute left-0 top-0 h-full w-[272px] bg-white dark:bg-zinc-950 border-r border-brand-border flex flex-col overflow-y-auto shadow-2xl">
+          <nav className="absolute left-0 top-0 h-full w-[272px] bg-card border-r border-brand-border flex flex-col overflow-y-auto shadow-2xl">
 
             {/* Drawer header with close button */}
             <div className="flex h-14 items-center justify-between px-4 shrink-0">

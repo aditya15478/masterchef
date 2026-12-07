@@ -111,6 +111,17 @@ router.post(
 );
 
 /**
+ * GET /api/v1/bookings/:id/cancellation-preview
+ * Refund / penalty that would apply if the booking were cancelled right now.
+ * Role: any authenticated participant (USER, CHEF, ADMIN).
+ */
+router.get(
+  '/:id/cancellation-preview',
+  authenticate as RequestHandler,
+  handler(bookingController.cancellationPreview.bind(bookingController)),
+);
+
+/**
  * POST /api/v1/bookings/:id/cancel
  * Cancel a booking.
  * Role: any authenticated participant (USER, CHEF, ADMIN).

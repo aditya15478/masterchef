@@ -13,6 +13,20 @@ import { PaymentStatus, PaymentMethod } from '@prisma/client';
 
 export class PaymentController {
   /**
+   * GET /api/v1/payments/wallet
+   * Any authenticated user — wallet balance and transaction history.
+   */
+  async getWallet(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const { userId } = (req as AuthRequest).user;
+      const wallet = await paymentService.getWallet(userId);
+      successResponse(res, wallet, 'Wallet fetched');
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  /**
    * POST /api/v1/payments/razorpay/initiate
    * Authenticated USER â€” create Razorpay order and pending payment record.
    */

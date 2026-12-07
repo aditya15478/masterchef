@@ -140,10 +140,11 @@ export default function RequestsPage() {
         {/* Header */}
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">
+            <p className="eyebrow">{isChef ? 'Chef feed' : 'Requests'}</p>
+            <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               {isChef ? 'Open Requests' : isAdmin ? 'All Requests' : 'My Requests'}
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="mt-2 text-sm text-muted-foreground sm:text-base">
               {isChef
                 ? 'Browse customer requests and accept or reject them.'
                 : isAdmin
@@ -165,7 +166,7 @@ export default function RequestsPage() {
         {/* Tab strip */}
         <div
           role="tablist"
-          className="flex gap-1 overflow-x-auto scrollbar-hide border-b border-border"
+          className="flex w-fit max-w-full gap-1 overflow-x-auto scrollbar-hide rounded-full border border-border bg-muted p-1"
           aria-label="Filter requests by status"
         >
           {tabs.map((tab) => (
@@ -175,10 +176,10 @@ export default function RequestsPage() {
               aria-selected={activeTab === tab.value}
               onClick={() => { setActiveTab(tab.value); setPage(1) }}
               className={cn(
-                'whitespace-nowrap px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shrink-0',
+                'shrink-0 whitespace-nowrap rounded-full px-5 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 activeTab === tab.value
-                  ? 'border-b-2 border-primary text-primary'
-                  : 'text-muted-foreground hover:text-foreground',
+                  ? 'bg-primary text-primary-foreground shadow-card'
+                  : 'text-muted-foreground hover:bg-white hover:text-primary-800',
               )}
             >
               {tab.label}
@@ -216,7 +217,7 @@ export default function RequestsPage() {
           />
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {requests.map((r) => (
                 <RequestCard
                   key={r.id}

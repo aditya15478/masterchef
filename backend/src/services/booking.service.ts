@@ -1,4 +1,4 @@
-﻿import { Booking, BookingStatus, RequestStatus, Role, NotificationType, Prisma } from '@prisma/client';
+﻿import { Booking, BookingStatus, RequestStatus, Role, NotificationType, Prisma, WalletTxnType } from '@prisma/client';
 import { prisma } from '@config/database';
 import { AppError } from '@middleware/error.middleware';
 import { HTTP_STATUS, ERROR_MESSAGES, PLATFORM_COMMISSION } from '@constants/index';
@@ -12,6 +12,9 @@ import {
 import { requestRepository } from '@repositories/request.repository';
 import { CreateDirectBookingInput } from '@validators/booking.validator';
 import { roundCurrency } from '@utils/money.util';
+import { getCancellationQuote, CancellationQuote } from '@utils/cancellationPolicy.util';
+import { walletService } from '@services/wallet.service';
+import { paymentService } from '@services/payment.service';
 
 // ---------------------------------------------------------------------------
 // Internal helpers
@@ -148,6 +151,7 @@ export class BookingService {
           chefId: chefUserId,
           agreedPrice,
           bookingStatus: BookingStatus.ACCEPTED,
+          acceptedAt: new Date(),
         },
       }),
       prisma.request.update({
@@ -200,7 +204,7 @@ export class BookingService {
     const [accepted] = await prisma.$transaction([
       prisma.booking.update({
         where: { id: bookingId },
-        data: { bookingStatus: BookingStatus.ACCEPTED },
+        data: { bookingStatus: BookingStatus.ACCEPTED, acceptedAt: new Date() },
       }),
       prisma.request.update({
         where: { id: booking.requestId },
@@ -274,24 +278,80 @@ export class BookingService {
   }
 
   /**
+   * What would it cost to cancel this booking right now?
+   * Used by the UI to show the refund / penalty before the user confirms.
+   */
+  async getCancellationPreview(
+    bookingId: string,
+    requestorId: string,
+    role: Role,
+  ): Promise<
+    CancellationQuote & {
+      role: Role;
+      wasAccepted: boolean;
+      refundAmount: number;
+      walletPenalty: number;
+      /** Fee taken from the customer's wallet (unpaid / pay-at-delivery bookings) */
+      walletDeduction: number;
+      paymentMethod: string | null;
+      canCancel: boolean;
+    }
+  > {
+    const booking = await this.requireBooking(bookingId);
+    this.assertParticipant(booking, requestorId, role);
+
+    const actingAs = this.actingRole(booking, requestorId);
+    const wasAccepted = booking.bookingStatus === BookingStatus.ACCEPTED;
+    const quote = this.quoteFor(booking);
+    // Cancelling before the chef accepted is always free.
+    const fee = wasAccepted ? quote.fee : 0;
+    const paid = booking.payment?.paymentStatus === 'COMPLETED' ? booking.payment.amount : 0;
+
+    return {
+      ...quote,
+      fee,
+      isFree: fee === 0,
+      role: actingAs,
+      wasAccepted,
+      // Customer: refund = amount paid minus the fee. Chef cancelling: customer is refunded in full.
+      refundAmount: actingAs === Role.USER ? roundCurrency(Math.max(0, paid - fee)) : paid,
+      walletPenalty: actingAs === Role.CHEF ? fee : 0,
+      walletDeduction: actingAs === Role.USER && paid === 0 ? fee : 0,
+      paymentMethod: booking.payment?.paymentMethod ?? null,
+      canCancel: ([BookingStatus.PENDING, BookingStatus.ACCEPTED] as BookingStatus[]).includes(
+        booking.bookingStatus,
+      ),
+    };
+  }
+
+  /**
    * Either party (USER or CHEF) can cancel a booking.
    * Cancellation is permitted for PENDING or ACCEPTED bookings only.
-   * If the booking was ACCEPTED, the parent request is re-opened.
+   *
+   * Fee schedule (see cancellationPolicy.util.ts) is based on hours since the
+   * booking was accepted:
+   *  - USER cancels  -> fee is kept out of the refund (customer gets the rest back).
+   *  - CHEF cancels  -> customer is refunded in full; the fee is debited from the
+   *                     chef's wallet.
+   * Cancelling a PENDING booking (chef has not accepted yet) is always free.
    */
-  async cancel(bookingId: string, requestorId: string, role: Role): Promise<Booking> {
-    const booking = await this.requireBooking(bookingId);
-
-    const isParticipant =
-      booking.userId === requestorId || booking.chefId === requestorId;
-    const isAdmin = role === Role.ADMIN;
-
-    if (!isParticipant && !isAdmin) {
+  async cancel(
+    bookingId: string,
+    requestorId: string,
+    role: Role,
+    reason?: string,
+  ): Promise<Booking> {
+    const cleanReason = reason?.trim() ?? '';
+    if (cleanReason.length < 5) {
       throw new AppError(
-        ERROR_MESSAGES.BOOKING_NOT_OWNED,
-        HTTP_STATUS.FORBIDDEN,
-        'FORBIDDEN',
+        'Please tell us why you are cancelling (at least 5 characters).',
+        HTTP_STATUS.BAD_REQUEST,
+        'REASON_REQUIRED',
       );
     }
+
+    const booking = await this.requireBooking(bookingId);
+    this.assertParticipant(booking, requestorId, role);
 
     const cancellableStatuses: BookingStatus[] = [
       BookingStatus.PENDING,
@@ -306,19 +366,115 @@ export class BookingService {
       );
     }
 
+    const actingAs = this.actingRole(booking, requestorId);
+    const wasAccepted = booking.bookingStatus === BookingStatus.ACCEPTED;
+    const quote = wasAccepted ? this.quoteFor(booking) : null;
+    const fee = quote?.fee ?? 0;
+
+    const paid = booking.payment?.paymentStatus === 'COMPLETED' ? booking.payment.amount : 0;
+    const refundAmount =
+      actingAs === Role.USER ? roundCurrency(Math.max(0, paid - fee)) : paid;
+
+    const walletPaid = paid > 0 && booking.payment?.paymentMethod === 'WALLET';
+
+    // Money first: if the gateway refuses, nothing is cancelled.
+    if (paid > 0 && !walletPaid) {
+      await paymentService.refundForCancellation(
+        bookingId,
+        refundAmount,
+        `Booking cancelled by ${actingAs.toLowerCase()}`,
+      );
+    }
+
     const ops: Prisma.PrismaPromise<unknown>[] = [
       prisma.booking.update({
         where: { id: bookingId },
-        data: { bookingStatus: BookingStatus.CANCELLED },
+        data: {
+          bookingStatus: BookingStatus.CANCELLED,
+          cancelledAt: new Date(),
+          cancelledBy: actingAs,
+          cancellationReason: cleanReason,
+          cancellationFee: fee,
+          refundAmount,
+        },
       }),
     ];
 
-    // If the booking was ACCEPTED, revert the request back to OPEN
-    if (booking.bookingStatus === BookingStatus.ACCEPTED) {
+    if (wasAccepted) {
+      // Customer cancelled -> the request is closed. Chef cancelled -> re-open it
+      // so another chef can pick it up.
       ops.push(
         prisma.request.update({
           where: { id: booking.requestId },
-          data: { status: RequestStatus.OPEN },
+          data: {
+            status: actingAs === Role.CHEF ? RequestStatus.OPEN : RequestStatus.CANCELLED,
+          },
+        }),
+      );
+    }
+
+    // Wallet-paid booking: refund goes straight back into the customer's wallet.
+    if (walletPaid && booking.payment) {
+      ops.push(
+        prisma.payment.update({
+          where: { id: booking.payment.id },
+          data: { paymentStatus: 'REFUNDED' },
+        }),
+      );
+      if (refundAmount > 0) {
+        ops.push(
+          prisma.walletTransaction.create({
+            data: {
+              userId: booking.userId,
+              bookingId,
+              type: WalletTxnType.REFUND,
+              amount: refundAmount,
+              description: 'Refund for cancelled booking',
+            },
+          }),
+          prisma.user.update({
+            where: { id: booking.userId },
+            data: { walletBalance: { increment: refundAmount } },
+          }),
+        );
+      }
+    }
+
+    // Customer cancelled something they had not paid online (pay-at-delivery / unpaid):
+    // the fee is taken from their wallet (may go negative until topped up).
+    if (actingAs === Role.USER && paid === 0 && fee > 0) {
+      ops.push(
+        prisma.walletTransaction.create({
+          data: {
+            userId: booking.userId,
+            bookingId,
+            type: WalletTxnType.CANCELLATION_FEE,
+            amount: -fee,
+            description: `Cancellation fee (${quote?.tierLabel ?? ''})`.trim(),
+          },
+        }),
+        prisma.user.update({
+          where: { id: booking.userId },
+          data: { walletBalance: { decrement: fee } },
+        }),
+      );
+    }
+
+    // Chef penalty -> wallet debit (balance may go negative until settled).
+    if (actingAs === Role.CHEF && fee > 0) {
+      ops.push(
+        prisma.walletTransaction.create({
+          data: {
+            userId: booking.chefId,
+            bookingId,
+            type: WalletTxnType.CANCELLATION_PENALTY,
+            amount: -fee,
+            description: `Cancellation penalty (${quote?.tierLabel ?? ''})`.trim(),
+          },
+        }),
+        prisma.user.update({
+          where: { id: booking.chefId },
+          data: { walletBalance: { decrement: fee } },
         }),
       );
     }
@@ -330,16 +486,26 @@ export class BookingService {
       status: BookingStatus.CANCELLED,
     });
 
-    // Notify the other party
-    const notifyUserId =
-      requestorId === booking.userId ? booking.chefId : booking.userId;
+    // Tell the other party, with the money outcome
+    const otherId = actingAs === Role.USER ? booking.chefId : booking.userId;
+    const otherMessage =
+      actingAs === Role.CHEF
+        ? `Your chef cancelled the booking.${paid > 0 ? ` You will receive a full refund of Rs ${refundAmount}.` : ''}`
+        : `The customer cancelled the booking.`;
+    await notify(otherId, NotificationType.BOOKING_CANCELLED, otherMessage, { bookingId });
 
-    await notify(
-      notifyUserId,
-      NotificationType.BOOKING_CANCELLED,
-      `A booking has been cancelled.`,
-      { bookingId },
-    );
+    // Confirm to the person who cancelled
+    const selfMessage =
+      actingAs === Role.USER
+        ? paid === 0 && fee > 0
+          ? `Booking cancelled. Rs ${fee} cancellation fee was deducted from your wallet.`
+          : paid > 0
+          ? `Booking cancelled. Refund of Rs ${refundAmount} issued${fee > 0 ? ` (Rs ${fee} cancellation fee applied)` : ''}.`
+          : `Booking cancelled${fee > 0 ? ` (cancellation fee of Rs ${fee} applies)` : ''}.`
+        : fee > 0
+          ? `Booking cancelled. A penalty of Rs ${fee} was deducted from your wallet.`
+          : `Booking cancelled with no penalty.`;
+    await notify(requestorId, NotificationType.BOOKING_CANCELLED, selfMessage, { bookingId });
 
     return cancelled as Booking;
   }
@@ -435,12 +601,16 @@ export class BookingService {
           paymentMethod: 'CASH',
         },
         update: {
-          paymentStatus: 'PROCESSING',
+          // Never downgrade a payment that is already settled
+          ...(booking.payment?.paymentStatus === 'COMPLETED' ? {} : { paymentStatus: 'PROCESSING' as const }),
           chefAmount,
           platformFee,
         },
       }),
     ]);
+
+    // Wallet-paid bookings: move the earnings into the chef's wallet now.
+    await walletService.releaseToChef(bookingId);
 
     emitToBooking(bookingId, 'booking:statusChanged', {
       bookingId,
@@ -503,6 +673,29 @@ export class BookingService {
   // ---------------------------------------------------------------------------
   // Private helpers
   // ---------------------------------------------------------------------------
+
+  private assertParticipant(booking: BookingDetail, requestorId: string, role: Role): void {
+    const isParticipant =
+      booking.userId === requestorId || booking.chefId === requestorId;
+    if (!isParticipant && role !== Role.ADMIN) {
+      throw new AppError(
+        ERROR_MESSAGES.BOOKING_NOT_OWNED,
+        HTTP_STATUS.FORBIDDEN,
+        'FORBIDDEN',
+      );
+    }
+  }
+
+  /** Which side is cancelling? Admins are treated as the customer side (no wallet penalty). */
+  private actingRole(booking: BookingDetail, requestorId: string): Role {
+    return booking.chefId === requestorId ? Role.CHEF : Role.USER;
+  }
+
+  private quoteFor(booking: BookingDetail): CancellationQuote {
+    // Older bookings (created before acceptedAt existed) fall back to createdAt.
+    const acceptedAt = booking.acceptedAt ?? booking.createdAt;
+    return getCancellationQuote(booking.agreedPrice, acceptedAt);
+  }
 
   /**
    * Load a booking by id or throw a 404 AppError.

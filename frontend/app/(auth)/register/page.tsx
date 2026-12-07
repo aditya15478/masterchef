@@ -118,7 +118,8 @@ export default function RegisterPage() {
     <div className="flex flex-col gap-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">
+        <p className="eyebrow mb-2">Get started</p>
+        <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
           Create your account
         </h1>
         <p className="mt-1.5 text-sm text-muted-foreground">

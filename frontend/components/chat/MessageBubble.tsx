@@ -51,10 +51,10 @@ export function MessageBubble({
       {/* Bubble */}
       <div
         className={cn(
-          'relative max-w-[75%] rounded-2xl px-3.5 py-2 text-sm shadow-sm',
+          'relative max-w-[80%] rounded-2xl px-4 py-2.5 text-sm sm:max-w-[70%]',
           isSent
-            ? 'rounded-br-sm bg-primary text-white'
-            : 'rounded-bl-sm bg-card text-foreground border border-border',
+            ? 'rounded-br-md bg-primary text-white shadow-card'
+            : 'rounded-bl-md bg-muted text-foreground',
         )}
       >
         <p className="whitespace-pre-wrap break-words leading-relaxed">{message.message}</p>
@@ -63,7 +63,7 @@ export function MessageBubble({
         <div
           className={cn(
             'mt-1 flex items-center gap-1 text-[10px] select-none',
-            isSent ? 'justify-end text-white/70' : 'justify-end text-muted-foreground',
+            isSent ? 'justify-end text-white/80' : 'justify-end text-muted-foreground',
           )}
         >
           <time dateTime={message.createdAt}>{formatTime(message.createdAt)}</time>

@@ -269,19 +269,21 @@ export default function ProfilePage() {
       <div className="mx-auto max-w-3xl space-y-6">
         {/* Header */}
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">My Profile</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="eyebrow">Account</p>
+          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">My Profile</h1>
+          <p className="mt-1.5 text-sm text-muted-foreground">
             Manage your personal information and settings.
           </p>
         </div>
 
         {/* Avatar card */}
-        <Card className="shadow-card">
-          <CardContent className="flex items-center gap-5 p-6">
-            <div className="relative">
-              <Avatar className="h-20 w-20">
+        <Card className="overflow-hidden rounded-3xl border-border bg-white shadow-card-md">
+          <div className="surface-hero bg-dots h-28 sm:h-36" aria-hidden="true" />
+          <CardContent className="flex flex-col gap-4 px-6 pb-6 pt-0 sm:flex-row sm:items-end sm:gap-5">
+            <div className="relative -mt-12 w-fit sm:-mt-14">
+              <Avatar className="h-24 w-24 border-4 border-white shadow-card-md sm:h-28 sm:w-28">
                 <AvatarImage src={user.profileImage ?? undefined} alt={user.name} />
-                <AvatarFallback className="text-xl font-semibold">
+                <AvatarFallback className="bg-primary-50 text-2xl font-semibold text-primary">
                   {initials(user.name)}
                 </AvatarFallback>
               </Avatar>
@@ -290,7 +292,7 @@ export default function ProfilePage() {
                 disabled={uploading}
                 onClick={() => fileInputRef.current?.click()}
                 aria-label="Change profile photo"
-                className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full border-2 border-background bg-primary text-white hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors disabled:opacity-50"
+                className="absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-primary text-white shadow-card hover:bg-primary-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors disabled:opacity-50"
               >
                 {uploading ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -307,12 +309,12 @@ export default function ProfilePage() {
                 aria-label="Upload profile photo"
               />
             </div>
-            <div>
-              <p className="text-lg font-semibold text-foreground">{user.name}</p>
+            <div className="sm:pb-1">
+              <p className="font-display text-xl font-bold text-foreground">{user.name}</p>
               <p className="text-sm text-muted-foreground">{user.email}</p>
               <Badge
                 variant={user.role === Role.ADMIN ? 'default' : 'outline'}
-                className="mt-1.5 text-xs"
+                className="mt-2 text-xs"
               >
                 {user.role}
               </Badge>
@@ -321,17 +323,17 @@ export default function ProfilePage() {
         </Card>
 
         {/* Tabs */}
-        <div role="tablist" className="flex gap-1 overflow-x-auto scrollbar-hide border-b border-border">
+        <div role="tablist" aria-label="Profile sections" className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
           {TABS.map((tab) => (
             <button
               key={tab.id}
               role="tab"
               aria-selected={activeTab === tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`whitespace-nowrap px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-t ${
+              className={`whitespace-nowrap rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 activeTab === tab.id
-                  ? 'border-b-2 border-primary text-primary'
-                  : 'text-muted-foreground hover:text-foreground'
+                  ? 'border-primary bg-primary text-white shadow-card'
+                  : 'border-border bg-white text-muted-foreground hover:border-primary/40 hover:bg-primary-50 hover:text-primary'
               }`}
             >
               {tab.label}
@@ -341,9 +343,9 @@ export default function ProfilePage() {
 
         {/* Profile Info tab */}
         {activeTab === 'profile' && (
-          <Card className="shadow-card" role="tabpanel">
+          <Card className="rounded-2xl border-border bg-white shadow-card" role="tabpanel">
             <CardHeader>
-              <CardTitle>Personal Information</CardTitle>
+              <CardTitle className="font-display">Personal Information</CardTitle>
               <CardDescription>Update your name, email and phone number.</CardDescription>
             </CardHeader>
             <CardContent>
@@ -407,9 +409,9 @@ export default function ProfilePage() {
 
         {/* Chef Profile tab */}
         {activeTab === 'chef' && user.role === Role.CHEF && (
-          <Card className="shadow-card" role="tabpanel">
+          <Card className="rounded-2xl border-border bg-white shadow-card" role="tabpanel">
             <CardHeader>
-              <CardTitle>Chef Profile</CardTitle>
+              <CardTitle className="font-display">Chef Profile</CardTitle>
               <CardDescription>
                 Keep your professional details up to date to attract more bookings.
               </CardDescription>
@@ -463,7 +465,7 @@ export default function ProfilePage() {
                 </div>
 
                 {chefProfile && (
-                  <div className="rounded-lg bg-brand-surface p-4 text-sm">
+                  <div className="rounded-xl bg-primary-50 p-4 text-sm ring-1 ring-primary-100">
                     <p className="font-medium text-foreground">
                       Rating:{' '}
                       <span className="text-primary font-bold">
@@ -492,10 +494,10 @@ export default function ProfilePage() {
 
         {/* Dish Photos section — only for chefs in chef tab */}
         {activeTab === 'chef' && user.role === Role.CHEF && (
-          <Card className="shadow-card" role="region" aria-label="Dish photos">
+          <Card className="rounded-2xl border-border bg-white shadow-card" role="region" aria-label="Dish photos">
             <CardHeader className="flex flex-row items-start justify-between gap-3">
               <div>
-                <CardTitle>Dish Photos</CardTitle>
+                <CardTitle className="font-display">Dish Photos</CardTitle>
                 <CardDescription>
                   Upload photos of your cooking — they appear on your public chef profile.
                 </CardDescription>
@@ -529,7 +531,7 @@ export default function ProfilePage() {
                   type="button"
                   onClick={() => dishPhotoInputRef.current?.click()}
                   disabled={uploadingPhoto}
-                  className="flex w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-brand-border bg-brand-surface/40 py-10 text-center hover:border-primary hover:bg-primary/5 transition-colors disabled:opacity-50"
+                  className="flex w-full flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-primary-200 bg-primary-50/40 py-10 text-center hover:border-primary hover:bg-primary-50 transition-colors disabled:opacity-50"
                 >
                   <ImagePlus className="h-8 w-8 text-muted-foreground/50" aria-hidden="true" />
                   <div>
@@ -540,7 +542,7 @@ export default function ProfilePage() {
               ) : (
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {dishPhotos.map((url) => (
-                    <div key={url} className="group relative aspect-square overflow-hidden rounded-xl border border-brand-border bg-brand-surface">
+                    <div key={url} className="group relative aspect-square overflow-hidden rounded-xl border border-border bg-muted">
                       <img
                         src={url}
                         alt="Dish photo"
@@ -566,7 +568,7 @@ export default function ProfilePage() {
                     type="button"
                     onClick={() => dishPhotoInputRef.current?.click()}
                     disabled={uploadingPhoto}
-                    className="flex aspect-square flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-brand-border bg-brand-surface/40 hover:border-primary hover:bg-primary/5 transition-colors disabled:opacity-50"
+                    className="flex aspect-square flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-primary-200 bg-primary-50/40 hover:border-primary hover:bg-primary-50 transition-colors disabled:opacity-50"
                   >
                     {uploadingPhoto ? (
                       <Loader2 className="h-5 w-5 animate-spin text-primary" />
@@ -591,7 +593,7 @@ export default function ProfilePage() {
               <Card key={addr.id} className="shadow-card">
                 <CardContent className="flex items-start justify-between gap-4 p-5">
                   <div className="flex items-start gap-3">
-                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary"><MapPin className="h-4 w-4" aria-hidden="true" /></span>
                     <div className="text-sm">
                       <p className="font-medium text-foreground">{addr.address}</p>
                       <p className="text-muted-foreground">
@@ -628,7 +630,7 @@ export default function ProfilePage() {
                 Add new address
               </Button>
             ) : (
-              <Card className="shadow-card">
+              <Card className="rounded-2xl border-border bg-white shadow-card">
                 <CardHeader>
                   <CardTitle className="text-base">New address</CardTitle>
                 </CardHeader>

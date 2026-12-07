@@ -119,29 +119,30 @@ export default function NewRequestPage() {
         <button
           type="button"
           onClick={() => router.back()}
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Back
         </button>
 
         {/* Header */}
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-            <ChefHat className="h-5 w-5 text-primary" aria-hidden="true" />
+        <div className="flex items-center gap-4 rounded-3xl border border-border bg-muted p-5 sm:p-6">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-white shadow-glow">
+            <ChefHat className="h-6 w-6" aria-hidden="true" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">
+            <p className="eyebrow">New request</p>
+            <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               Request a Chef
             </h1>
-            <p className="text-sm text-muted-foreground">
+            <p className="mt-1 text-sm text-muted-foreground">
               Fill in the details and chefs will send you their offers.
             </p>
           </div>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} noValidate>
-          <Card className="shadow-card">
+          <Card className="rounded-2xl shadow-card">
             <CardHeader>
               <CardTitle>Dish & Cuisine</CardTitle>
               <CardDescription>What do you want prepared?</CardDescription>
@@ -188,7 +189,7 @@ export default function NewRequestPage() {
             </CardContent>
           </Card>
 
-          <Card className="shadow-card mt-4">
+          <Card className="mt-5 rounded-2xl shadow-card">
             <CardHeader>
               <CardTitle>Event Details</CardTitle>
             </CardHeader>
@@ -289,7 +290,7 @@ export default function NewRequestPage() {
             </CardContent>
           </Card>
 
-          <Card className="shadow-card mt-4">
+          <Card className="mt-5 rounded-2xl shadow-card">
             <CardHeader>
               <CardTitle>Ingredients</CardTitle>
               <CardDescription>
@@ -303,14 +304,14 @@ export default function NewRequestPage() {
                   {ingredients.map((ing) => (
                     <span
                       key={ing}
-                      className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary"
+                      className="inline-flex items-center gap-1 rounded-full bg-primary-50 px-3 py-1 text-xs font-medium text-primary-800 ring-1 ring-primary-200"
                     >
                       {ing}
                       <button
                         type="button"
                         onClick={() => removeIngredient(ing)}
                         aria-label={`Remove ${ing}`}
-                        className="rounded-full hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                        className="rounded-full hover:bg-primary-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                       >
                         <X className="h-3 w-3" aria-hidden="true" />
                       </button>
@@ -347,12 +348,13 @@ export default function NewRequestPage() {
           <div className="flex justify-end gap-3">
             <Button
               type="button"
+              size="lg"
               variant="outline"
               onClick={() => router.back()}
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={isSubmitting} className="gap-2">
+            <Button type="submit" size="lg" disabled={isSubmitting} className="gap-2 shadow-glow">
               {isSubmitting && (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               )}

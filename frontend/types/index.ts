@@ -119,6 +119,13 @@ export interface Booking {
   bookingStatus: BookingStatus;
   agreedPrice: number;
   completionTime: string | null;
+  acceptedAt?: string | null;
+  cancelledAt?: string | null;
+  cancelledBy?: 'USER' | 'CHEF' | 'ADMIN' | null;
+  cancellationReason?: string | null;
+  cancellationFee?: number | null;
+  refundAmount?: number | null;
+  payment?: Payment | null;
   createdAt: string;
 }
 

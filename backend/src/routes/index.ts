@@ -8,6 +8,8 @@ import paymentRouter     from './shared/payment.routes';
 import reviewRouter      from './shared/review.routes';
 import chatRouter        from './shared/chat.routes';
 import notificationRouter from './shared/notification.routes';
+import walletRouter from './shared/wallet.routes';
+import { redactAdminOnlyFields } from '@middleware/redact.middleware';
 
 // ── Role-specific routes ───────────────────────────────────────────────────────
 import userRouter  from './user/user.routes';
@@ -37,8 +39,9 @@ router.get('/health', (_req: Request, res: Response) => {
 // Shared
 router.use('/v1/auth',          authRouter);
 router.use('/v1/requests',      requestRouter);
-router.use('/v1/bookings',      bookingRouter);
-router.use('/v1/payments',      paymentRouter);
+router.use('/v1/bookings',      redactAdminOnlyFields, bookingRouter);
+router.use('/v1/payments',      redactAdminOnlyFields, paymentRouter);
+router.use('/v1/wallet',        walletRouter);
 router.use('/v1/reviews',       reviewRouter);
 router.use('/v1/chat',          chatRouter);
 router.use('/v1/notifications', notificationRouter);

@@ -65,11 +65,25 @@ enum PaymentMethod {
   RAZORPAY
   STRIPE
   CASH
+  WALLET
 }
 
 // ─────────────────────────────────────────────
 // Models
 // ─────────────────────────────────────────────
+
+enum WalletTxnType {
+  CANCELLATION_PENALTY
+  CANCELLATION_FEE
+  EARNING
+  ADJUSTMENT
+  TOPUP
+  WITHDRAWAL
+  BOOKING_PAYMENT
+  BOOKING_EARNING
+  REFUND
+  PLATFORM_FEE
+}
 
 model User {
   id                String   @id @default(uuid())
@@ -82,6 +96,8 @@ model User {
   isVerified        Boolean  @default(false)
   isSuspended       Boolean  @default(false)
   notificationPrefs Json?
+  walletBalance     Float    @default(0)
+  bankAccount       BankAccount?
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
@@ -97,6 +113,7 @@ model User {
   bookingsAsUser  Booking[]      @relation("BookingsAsUser")
   bookingsAsChef  Booking[]      @relation("BookingsAsChef")
   requests        Request[]
+  walletTxns      WalletTransaction[]
 
   @@index([email])
   @@index([role])
@@ -186,6 +203,12 @@ model Booking {
   agreedPrice    Float
   completionTime DateTime?
   notes          String?
+  acceptedAt         DateTime?
+  cancelledAt        DateTime?
+  cancelledBy        Role?
+  cancellationReason String?
+  cancellationFee    Float?
+  refundAmount       Float?
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
 
@@ -196,6 +219,7 @@ model Booking {
   payment      Payment?
   reviews      Review[]
   chatMessages ChatMessage[]
+  walletTxns   WalletTransaction[]
 
   @@index([requestId])
   @@index([userId])
@@ -303,4 +327,37 @@ model RefreshToken {
   @@index([token])
   @@index([expiresAt])
   @@map("refresh_tokens")
+}
+
+model WalletTransaction {
+  id          String          @id @default(uuid())
+  userId      String
+  bookingId   String?
+  type        WalletTxnType
+  amount      Float           // signed: negative = debit, positive = credit
+  description String
+  createdAt   DateTime        @default(now())
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  booking Booking? @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([bookingId])
+  @@map("wallet_transactions")
+}
+
+model BankAccount {
+  id            String   @id @default(uuid())
+  userId        String   @unique
+  holderName    String
+  bankName      String
+  accountNumber String
+  ifsc          String
+  upiId         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("bank_accounts")
 }

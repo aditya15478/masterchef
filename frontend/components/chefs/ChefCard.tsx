@@ -56,35 +56,33 @@ export function ChefCard({ chef, className, href }: ChefCardProps) {
   const inner = (
     <Card
       className={cn(
-        'shadow-card transition-shadow duration-200',
-        href && 'hover:shadow-card-md cursor-pointer',
+        'overflow-hidden rounded-2xl border-border/70 shadow-card transition-all duration-200',
+        href && 'cursor-pointer hover:-translate-y-0.5 hover:shadow-card-lg',
         className,
       )}
     >
-      <CardContent className="p-5">
-        {/* Avatar + availability */}
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <Avatar className="h-12 w-12">
-              <AvatarImage src={chef.user?.profileImage ?? undefined} alt={name} />
-              <AvatarFallback className="text-sm font-semibold">
-                {initials(name)}
-              </AvatarFallback>
-            </Avatar>
-            <div>
-              <p className="text-sm font-semibold text-foreground">{name}</p>
-              <p className="text-xs text-muted-foreground">
-                {chef.experienceYears} yr{chef.experienceYears !== 1 ? 's' : ''} experience
-              </p>
-            </div>
-          </div>
+      <div className="h-16 bg-gradient-to-br from-primary-100 via-primary-50 to-white" aria-hidden="true" />
+      <CardContent className="-mt-9 p-5 pt-0">
+        <div className="flex items-end justify-between gap-3">
+          <Avatar className="h-[72px] w-[72px] border-4 border-white shadow-card">
+            <AvatarImage src={chef.user?.profileImage ?? undefined} alt={name} />
+            <AvatarFallback className="bg-primary-100 text-lg font-semibold text-primary-800">
+              {initials(name)}
+            </AvatarFallback>
+          </Avatar>
           <AvailabilityStatusBadge status={chef.availabilityStatus} />
         </div>
 
-        {/* Rating */}
+        <div className="mt-3">
+          <p className="font-display text-base font-semibold text-foreground">{name}</p>
+          <p className="text-xs text-muted-foreground">
+            {chef.experienceYears} yr{chef.experienceYears !== 1 ? 's' : ''} experience
+          </p>
+        </div>
+
         <div className="mt-3 flex items-center gap-2">
           {renderStars(chef.rating)}
-          <span className="text-xs font-medium tabular-nums text-foreground">
+          <span className="text-xs font-semibold tabular-nums text-foreground">
             {chef.rating.toFixed(1)}
           </span>
           <span className="text-xs text-muted-foreground">
@@ -92,11 +90,10 @@ export function ChefCard({ chef, className, href }: ChefCardProps) {
           </span>
         </div>
 
-        {/* Specialties */}
         {chef.specialties.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5">
             {chef.specialties.slice(0, 4).map((s) => (
-              <Badge key={s} variant="outline" className="gap-1 text-xs">
+              <Badge key={s} variant="outline" className="gap-1 rounded-full border-primary-200 bg-primary-50 text-xs text-primary-800">
                 <Award className="h-2.5 w-2.5 shrink-0 text-primary" aria-hidden="true" />
                 {s}
               </Badge>
@@ -116,7 +113,7 @@ export function ChefCard({ chef, className, href }: ChefCardProps) {
     return (
       <Link
         href={href}
-        className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
+        className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-2xl"
         aria-label={`View profile for ${name}`}
       >
         {inner}

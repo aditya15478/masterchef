@@ -69,6 +69,7 @@ export function Pagination({
       <Button
         variant="outline"
         size="icon"
+        className="rounded-full"
         onClick={() => onPageChange(page - 1)}
         disabled={page <= 1}
         aria-label="Go to previous page"
@@ -94,7 +95,7 @@ export function Pagination({
             onClick={() => onPageChange(item)}
             aria-label={`Go to page ${item}`}
             aria-current={item === page ? 'page' : undefined}
-            className="tabular-nums"
+            className={cn('tabular-nums rounded-full', item === page && 'shadow-glow')}
           >
             {item}
           </Button>
@@ -105,6 +106,7 @@ export function Pagination({
       <Button
         variant="outline"
         size="icon"
+        className="rounded-full"
         onClick={() => onPageChange(page + 1)}
         disabled={page >= totalPages}
         aria-label="Go to next page"

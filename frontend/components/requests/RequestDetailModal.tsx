@@ -93,13 +93,13 @@ export function RequestDetailModal({
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 isolate">
       {/* Backdrop */}
-      <div className="fixed inset-0 -z-10 bg-black/60 backdrop-blur-[6px]" onClick={onClose} />
+      <div className="fixed inset-0 -z-10 bg-primary-950/50 backdrop-blur-[6px]" onClick={onClose} />
 
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative w-full sm:max-w-lg flex flex-col bg-card rounded-t-3xl sm:rounded-2xl overflow-hidden max-h-[92dvh] shadow-2xl"
+        className="relative w-full sm:max-w-lg flex flex-col bg-white rounded-t-3xl sm:rounded-3xl overflow-hidden max-h-[92dvh] shadow-card-xl"
       >
         {/* Mobile drag handle */}
         <div className="flex justify-center pt-3 pb-1 shrink-0 sm:hidden">
@@ -109,18 +109,18 @@ export function RequestDetailModal({
         {/* Header */}
         <div className="flex items-start justify-between gap-3 px-5 pt-4 pb-4 shrink-0 border-b border-border">
           <div className="flex-1 min-w-0">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary mb-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-800 ring-1 ring-primary-200 mb-2">
               {request.cuisine}
             </span>
-            <h2 id={titleId} className="text-xl font-bold text-foreground leading-tight">{dish}</h2>
+            <h2 id={titleId} className="font-display text-2xl font-bold text-foreground leading-tight">{dish}</h2>
           </div>
           <button
             ref={closeButtonRef}
             onClick={onClose}
             aria-label="Close"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted hover:bg-border transition-colors mt-1"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted hover:bg-primary-100 transition-colors mt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <X className="h-4 w-4 text-muted-foreground" />
+            <X className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
           </button>
         </div>
 
@@ -128,7 +128,7 @@ export function RequestDetailModal({
         <div className="flex-1 overflow-y-auto px-5 py-4 flex flex-col gap-4">
 
           {/* Core details */}
-          <div className="rounded-xl border border-border overflow-hidden divide-y divide-border">
+          <div className="rounded-2xl border border-border overflow-hidden divide-y divide-border bg-white">
             {coreRows.map((r) => (
               <div key={r.label} className="flex items-center justify-between px-4 py-2.5 gap-4">
                 <span className="text-xs font-medium text-muted-foreground shrink-0 min-w-[80px]">{r.label}</span>
@@ -139,7 +139,7 @@ export function RequestDetailModal({
 
           {/* Cooking preferences / special instructions */}
           {notes && (
-            <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4">
+            <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-4">
               <p className="text-xs font-bold uppercase tracking-wider text-amber-700 mb-2">
                 Cooking Preferences
               </p>
@@ -149,7 +149,7 @@ export function RequestDetailModal({
 
           {/* Ingredients */}
           {(userHas || chefBrings) && (
-            <div className="rounded-xl border border-border bg-card p-4 flex flex-col gap-3">
+            <div className="rounded-2xl border border-border bg-muted p-4 flex flex-col gap-3">
               <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Ingredients</p>
               {userHas && (
                 <div>
@@ -168,14 +168,14 @@ export function RequestDetailModal({
           )}
 
           {/* Fixed payment — no negotiation */}
-          <div className="rounded-xl border border-primary/25 bg-primary/5 p-4">
+          <div className="rounded-2xl border border-primary-200 bg-primary-50 p-4">
             <div className="flex items-center gap-2 mb-3">
               <IndianRupee className="h-4 w-4 text-primary" />
               <p className="text-xs font-bold uppercase tracking-wider text-primary">Fixed Booking Amount</p>
             </div>
             <div className="flex items-end justify-between gap-2">
               <div>
-                <p className="text-2xl font-extrabold text-primary tabular-nums">
+                <p className="font-display text-3xl font-extrabold text-primary tabular-nums">
                   ₹{request.budget.toLocaleString('en-IN')}
                 </p>
                 <p className="text-xs text-muted-foreground mt-1">
@@ -194,8 +194,8 @@ export function RequestDetailModal({
 
         {/* Sticky footer — Accept + Reject */}
         {(onAccept || onReject) && (
-          <div className="px-5 py-4 border-t border-border shrink-0 bg-card flex flex-col gap-2.5">
-            <Button size="lg" className="w-full font-bold text-base gap-2" onClick={onAccept} disabled={isActioning}>
+          <div className="px-5 py-4 border-t border-border shrink-0 bg-white flex flex-col gap-2.5">
+            <Button size="lg" className="w-full font-bold text-base gap-2 shadow-glow" onClick={onAccept} disabled={isActioning}>
               {isActioning
                 ? <><Loader2 className="h-5 w-5 animate-spin" /> Accepting…</>
                 : <><ChefHat className="h-5 w-5" /> Accept Request</>}

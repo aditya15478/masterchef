@@ -90,8 +90,8 @@ export function BookingStatusTimeline({
               {!isLast && (
                 <div
                   className={cn(
-                    'absolute left-[18px] top-9 bottom-0 w-px',
-                    isPast ? 'bg-primary/60' : 'bg-border',
+                    'absolute left-[18px] top-9 bottom-0 w-0.5 rounded-full',
+                    isPast ? 'bg-primary' : 'bg-primary-100',
                   )}
                   aria-hidden="true"
                 />
@@ -102,12 +102,12 @@ export function BookingStatusTimeline({
                 className={cn(
                   'relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-200',
                   isPast   && 'border-primary bg-primary text-white',
-                  isCurrent && 'border-primary bg-primary/10 text-primary animate-pulse',
-                  !isPast && !isCurrent && 'border-border bg-background text-muted-foreground',
+                  isCurrent && 'border-primary bg-primary-50 text-primary ring-4 ring-primary-100',
+                  !isPast && !isCurrent && 'border-primary-100 bg-white text-muted-foreground',
                 )}
                 aria-hidden="true"
               >
-                <step.icon className="h-4 w-4" />
+                {isPast ? <Check className="h-4 w-4" /> : <step.icon className="h-4 w-4" />}
               </div>
 
               {/* Step text */}
@@ -125,7 +125,7 @@ export function BookingStatusTimeline({
 
               {/* Current marker */}
               {isCurrent && (
-                <span className="ml-auto shrink-0 self-center rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+                <span className="ml-auto shrink-0 self-center rounded-full bg-primary-50 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary ring-1 ring-primary-200">
                   Current
                 </span>
               )}
@@ -137,7 +137,7 @@ export function BookingStatusTimeline({
         {isTerminalFailure && (
           <li className="relative flex gap-4">
             <div
-              className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-red-400 bg-red-50 text-red-600 dark:bg-red-900/20 dark:border-red-500 dark:text-red-400"
+              className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-red-400 bg-red-50 text-red-600"
               aria-hidden="true"
             >
               {currentStatus === BookingStatus.REJECTED ? (
@@ -147,7 +147,7 @@ export function BookingStatusTimeline({
               )}
             </div>
             <div className="flex flex-col justify-center">
-              <p className="text-sm font-semibold text-red-600 dark:text-red-400">
+              <p className="text-sm font-semibold text-red-600">
                 {currentStatus === BookingStatus.REJECTED ? 'Rejected' : 'Cancelled'}
               </p>
               <p className="text-xs text-muted-foreground">
@@ -156,7 +156,7 @@ export function BookingStatusTimeline({
                   : 'This booking was cancelled'}
               </p>
             </div>
-            <span className="ml-auto shrink-0 self-center rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-red-700 dark:bg-red-900/30 dark:text-red-400">
+            <span className="ml-auto shrink-0 self-center rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-red-700">
               {currentStatus === BookingStatus.REJECTED ? 'Rejected' : 'Cancelled'}
             </span>
           </li>

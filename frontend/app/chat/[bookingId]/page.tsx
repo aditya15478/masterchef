@@ -176,28 +176,28 @@ export default function ChatRoomPage() {
 
   return (
     <DashboardLayout className="p-0">
-      <div className="flex h-[calc(100svh-3.5rem)] flex-col">
+      <div className="mx-auto flex h-[calc(100svh-9rem)] min-h-[420px] max-w-4xl flex-col overflow-hidden rounded-3xl border border-border bg-white shadow-card-md">
         {/* Header */}
-        <div className="flex shrink-0 items-center gap-3 border-b border-border bg-card px-4 py-3 shadow-sm">
+        <div className="flex shrink-0 items-center gap-3 border-b border-border bg-primary-50/60 px-4 py-3">
           <button
             type="button"
             onClick={() => router.back()}
             aria-label="Go back"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-brand-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:text-primary hover:bg-primary-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           </button>
 
           {otherParty && (
             <>
-              <Avatar className="h-9 w-9">
+              <Avatar className="h-10 w-10 ring-2 ring-white">
                 <AvatarImage src={otherParty.profileImage ?? undefined} alt={otherParty.name} />
-                <AvatarFallback className="text-xs font-medium">
+                <AvatarFallback className="bg-primary-100 text-xs font-semibold text-primary">
                   {initials(otherParty.name)}
                 </AvatarFallback>
               </Avatar>
               <div>
-                <p className="text-sm font-semibold text-foreground">{otherParty.name}</p>
+                <p className="font-display text-sm font-semibold text-foreground">{otherParty.name}</p>
                 {booking?.request?.dishName && (
                   <p className="text-xs text-muted-foreground">{booking.request.dishName}</p>
                 )}
@@ -209,7 +209,7 @@ export default function ChatRoomPage() {
         {/* Messages */}
         <div
           ref={scrollRef}
-          className="flex-1 overflow-y-auto px-4 py-4 space-y-3"
+          className="flex-1 overflow-y-auto bg-white px-4 py-5 space-y-3 bg-dots"
           aria-label="Chat messages"
           aria-live="polite"
           aria-relevant="additions"
@@ -232,7 +232,7 @@ export default function ChatRoomPage() {
         </div>
 
         {/* Input bar */}
-        <div className="shrink-0 border-t border-border bg-card px-4 py-3">
+        <div className="shrink-0 border-t border-border bg-white px-4 py-3">
           <form
             onSubmit={(e) => { e.preventDefault(); sendMessage() }}
             className="flex items-center gap-2"
@@ -245,14 +245,14 @@ export default function ChatRoomPage() {
               placeholder="Type a message…"
               autoComplete="off"
               aria-label="Message input"
-              className="flex-1"
+              className="flex-1 rounded-full"
             />
             <Button
               type="submit"
               size="icon"
               disabled={sending || !input.trim()}
               aria-label="Send message"
-              className="h-10 w-10 shrink-0"
+              className="h-11 w-11 shrink-0 rounded-full"
             >
               {sending ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
