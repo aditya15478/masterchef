@@ -36,3 +36,9 @@ backend/prisma/*.db
 
 # Test coverage
 coverage/
+
+*.pem
+*.ppk
+pam key/
+.env
+.env.*

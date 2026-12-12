@@ -27,7 +27,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Separator } from '@/components/ui/separator'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import { LoadingSpinner } from '@/components/common/LoadingSpinner'
-import { useAuthStore } from '@/store/auth.store'
+import { useAuthStore, useEffectiveRole } from '@/store/auth.store'
 import { useToast } from '@/hooks/useToast'
 import { apiClient } from '@/lib/axios'
 import { BookingStatus, PaymentStatus, Role } from '@/types'
@@ -51,6 +51,7 @@ export default function BookingDetailPage() {
   const params   = useParams<{ id: string }>()
   const router   = useRouter()
   const { user, isAuthenticated, isHydrated, hydrateFromStorage } = useAuthStore()
+  const effectiveRole = useEffectiveRole()
   const { toast }= useToast()
 
   React.useEffect(() => { hydrateFromStorage() }, [hydrateFromStorage])
@@ -128,13 +129,16 @@ export default function BookingDetailPage() {
     icon: React.ElementType
     variant: 'default' | 'destructive' | 'outline'
   }> {
-    const role   = user?.role
+    const role   = effectiveRole ?? user?.role
     const status = b.bookingStatus
-    if (role === Role.CHEF) {
+    if (role === Role.CHEF || role === Role.ADMIN) {
       if (status === BookingStatus.PENDING)
         return [
           { label: 'Accept',  action: 'accept',  icon: CheckCircle2, variant: 'default' },
           { label: 'Reject',  action: 'reject',  icon: XCircle,      variant: 'destructive' },
+          ...(role === Role.ADMIN
+            ? [{ label: 'Cancel booking', action: 'cancel', icon: Ban, variant: 'outline' as const }]
+            : []),
         ]
       if (status === BookingStatus.ACCEPTED)
         return [
@@ -176,7 +180,8 @@ export default function BookingDetailPage() {
     )
   }
 
-  const otherParty = user?.role === Role.USER ? booking.chef : booking.user
+  const activeRole = effectiveRole ?? user.role
+  const otherParty = activeRole === Role.USER ? booking.chef : booking.user
   const actions    = getActions(booking)
 
   return (
@@ -312,7 +317,7 @@ export default function BookingDetailPage() {
               <Card className="rounded-2xl border-border bg-white shadow-card">
                 <CardHeader>
                   <CardTitle>
-                    {user?.role === Role.USER ? 'Your Chef' : 'Customer'}
+                    {activeRole === Role.USER ? 'Your Chef' : 'Customer'}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -368,11 +373,19 @@ export default function BookingDetailPage() {
               </CardContent>
             </Card>
 
-            {user && (user.role === Role.USER || user.role === Role.CHEF) && (
+            {user && (activeRole === Role.USER || activeRole === Role.CHEF || user.role === Role.ADMIN) && (
               <BookingPaymentCard
                 booking={booking}
                 payment={payment}
-                role={user.role as 'USER' | 'CHEF'}
+                role={
+                  activeRole === Role.CHEF
+                    ? 'CHEF'
+                    : activeRole === Role.USER
+                    ? 'USER'
+                    : booking.chefId === user.id
+                    ? 'CHEF'
+                    : 'USER'
+                }
                 onChanged={reloadPayment}
               />
             )}
@@ -400,7 +413,7 @@ export default function BookingDetailPage() {
                       </span>
                     </div>
                   )}
-                  {typeof booking.refundAmount === 'number' && booking.refundAmount > 0 && user?.role !== Role.CHEF && (
+                  {typeof booking.refundAmount === 'number' && booking.refundAmount > 0 && activeRole !== Role.CHEF && (
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Refunded</span>
                       <span className="font-semibold tabular-nums text-primary">

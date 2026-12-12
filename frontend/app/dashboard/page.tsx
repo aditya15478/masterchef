@@ -26,7 +26,7 @@ import {
 
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { RequestCard } from '@/components/requests/RequestCard'
-import { useAuthStore } from '@/store/auth.store'
+import { useAuthStore, useEffectiveRole, type UserRole } from '@/store/auth.store'
 import { useToast } from '@/components/ui/use-toast'
 import { useSocket } from '@/hooks/useSocket'
 import { apiClient } from '@/lib/axios'
@@ -214,8 +214,8 @@ function UserDashboard({ userName }: { userName: string }) {
   const firstName = userName.split(' ')[0]
 
   const bookingsQuery = useQuery({
-    queryKey: ['my-bookings', { limit: 5 }],
-    queryFn: () => getMyBookings({ limit: 5 }),
+    queryKey: ['my-bookings', { limit: 5, perspective: 'USER' }],
+    queryFn: () => getMyBookings({ limit: 5, perspective: 'USER' }),
   })
 
   const topChefsQuery = useQuery({
@@ -332,8 +332,8 @@ function ChefDashboard() {
   const { onEvent } = useSocket()
 
   const bookingsQuery = useQuery({
-    queryKey: ['my-bookings-chef', { limit: 50 }],
-    queryFn: () => getMyBookings({ limit: 50 }),
+    queryKey: ['my-bookings-chef', { limit: 50, perspective: 'CHEF' }],
+    queryFn: () => getMyBookings({ limit: 50, perspective: 'CHEF' }),
     refetchInterval: 30_000, // fallback in case the socket connection drops
   })
   const feedQuery = useQuery({
@@ -724,7 +724,8 @@ function AdminDashboard() {
 
 export default function DashboardPage() {
   const router = useRouter()
-  const { user, isAuthenticated, isHydrated, hydrateFromStorage } = useAuthStore()
+  const { user, isAuthenticated, isHydrated, hydrateFromStorage, setAdminView } = useAuthStore()
+  const effectiveRole = useEffectiveRole()
 
   useEffect(() => { hydrateFromStorage() }, [hydrateFromStorage])
 
@@ -734,11 +735,38 @@ export default function DashboardPage() {
 
   if (!isHydrated || !user) return null
 
-  const role = user.role
+  const role = effectiveRole ?? user.role
 
   return (
     <DashboardLayout>
       <div className="flex flex-col gap-6 animate-fade-in">
+        {user.role === 'ADMIN' && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/20 bg-primary-50/60 px-4 py-3">
+            <div className="flex items-center gap-2">
+              <Shield className="h-4 w-4 text-primary" />
+              <span className="text-xs font-semibold text-primary-900">
+                Super Admin Mode — viewing as <span className="uppercase">{role}</span>
+              </span>
+            </div>
+            <div className="flex items-center gap-1 rounded-full border border-primary/20 bg-white p-1">
+              {(['ADMIN', 'USER', 'CHEF'] as UserRole[]).map((view) => (
+                <button
+                  key={view}
+                  type="button"
+                  onClick={() => setAdminView(view)}
+                  className={cn(
+                    'rounded-full px-3 py-1 text-xs font-semibold transition-colors',
+                    role === view
+                      ? 'bg-primary text-white shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  {view === 'ADMIN' ? 'Admin' : view === 'USER' ? 'User Side' : 'Chef Side'}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         {role === 'USER'  && <UserDashboard userName={user.name} />}
         {role === 'CHEF'  && <ChefDashboard />}
         {role === 'ADMIN' && <AdminDashboard />}

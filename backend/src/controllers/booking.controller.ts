@@ -77,11 +77,14 @@ export class BookingController {
     try {
       const params = getPaginationParams(req.query as Record<string, string | undefined>);
       const { userId, role } = req.user;
+      const perspective = req.query['perspective'] as string | undefined;
 
-      const result =
-        role === Role.CHEF
-          ? await bookingService.getByChef(userId, params)
-          : await bookingService.getByUser(userId, params);
+      const asChef =
+        role === Role.CHEF || (role === Role.ADMIN && perspective === 'CHEF');
+
+      const result = asChef
+        ? await bookingService.getByChef(userId, params)
+        : await bookingService.getByUser(userId, params);
 
       paginatedResponse(res, result, SUCCESS_MESSAGES.BOOKINGS_FETCHED);
     } catch (err) {
@@ -125,6 +128,7 @@ export class BookingController {
       const booking = await bookingService.accept(
         req.params['id'] as string,
         req.user.userId,
+        req.user.role as Role,
       );
       successResponse(res, booking, SUCCESS_MESSAGES.BOOKING_UPDATED);
     } catch (err) {
@@ -134,13 +138,14 @@ export class BookingController {
 
   /**
    * POST /api/v1/bookings/:id/reject
-   * Role: USER (customer)
+   * Role: CHEF | ADMIN
    */
   async reject(req: AuthRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const booking = await bookingService.reject(
         req.params['id'] as string,
         req.user.userId,
+        req.user.role as Role,
       );
       successResponse(res, booking, SUCCESS_MESSAGES.BOOKING_UPDATED);
     } catch (err) {
@@ -196,6 +201,7 @@ export class BookingController {
       const booking = await bookingService.start(
         req.params['id'] as string,
         req.user.userId,
+        req.user.role as Role,
       );
       successResponse(res, booking, SUCCESS_MESSAGES.BOOKING_STARTED);
     } catch (err) {
@@ -205,7 +211,7 @@ export class BookingController {
 
   /**
    * POST /api/v1/bookings/:id/complete
-   * Role: CHEF
+   * Role: CHEF | ADMIN
    * Chef marks the session as completed, triggering payment release.
    */
   async complete(req: AuthRequest, res: Response, next: NextFunction): Promise<void> {
@@ -213,6 +219,7 @@ export class BookingController {
       const booking = await bookingService.complete(
         req.params['id'] as string,
         req.user.userId,
+        req.user.role as Role,
       );
       successResponse(res, booking, SUCCESS_MESSAGES.BOOKING_COMPLETED);
     } catch (err) {

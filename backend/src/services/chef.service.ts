@@ -1,4 +1,4 @@
-﻿import { ChefProfile, AvailabilityStatus } from '@prisma/client';
+﻿import { ChefProfile, AvailabilityStatus, Role } from '@prisma/client';
 import { chefRepository, ChefSearchFilters, ChefEarnings } from '@repositories/chef.repository';
 import { userRepository } from '@repositories/user.repository';
 import { AppError } from '@middleware/error.middleware';
@@ -75,11 +75,7 @@ export class ChefService {
    * Fetch the chef profile belonging to the currently authenticated chef user.
    */
   async getMyProfile(userId: string): Promise<ChefProfile & { user: object }> {
-    const profile = await chefRepository.findByUserId(userId);
-    if (!profile) {
-      throw new AppError(ERROR_MESSAGES.CHEF_PROFILE_NOT_FOUND, 404, 'CHEF_PROFILE_NOT_FOUND');
-    }
-    return profile;
+    return this._ensureProfile(userId);
   }
 
   // -------------------------------------------------------------------------
@@ -187,10 +183,7 @@ export class ChefService {
    * List the chef's uploaded dish photos.
    */
   async getPhotos(userId: string): Promise<string[]> {
-    const profile = await chefRepository.findByUserId(userId);
-    if (!profile) {
-      throw new AppError(ERROR_MESSAGES.CHEF_PROFILE_NOT_FOUND, 404, 'CHEF_PROFILE_NOT_FOUND');
-    }
+    const profile = await this._ensureProfile(userId);
     return profile.photos;
   }
 
@@ -300,15 +293,35 @@ export class ChefService {
   // Private helpers
   // -------------------------------------------------------------------------
 
-  private async _assertProfileExists(userId: string): Promise<void> {
+  private async _ensureProfile(userId: string): Promise<ChefProfile & { user: object }> {
     const profile = await chefRepository.findByUserId(userId);
-    if (!profile) {
-      throw new AppError(
-        ERROR_MESSAGES.CHEF_PROFILE_NOT_FOUND,
-        404,
-        'CHEF_PROFILE_NOT_FOUND',
-      );
+    if (profile) return profile;
+
+    const user = await userRepository.findById(userId);
+    if (user?.role === Role.ADMIN) {
+      return chefRepository.create(userId, {
+        experienceYears: 5,
+        specialties: ['Indian', 'Continental'],
+        bio: 'Super Admin chef profile.',
+        hourlyRate: 2500,
+        documents: [],
+        healthCertificate: null,
+        availabilityStatus: AvailabilityStatus.AVAILABLE,
+        isApproved: true,
+        rating: 5,
+        reviewsCount: 0,
+      });
     }
+
+    throw new AppError(
+      ERROR_MESSAGES.CHEF_PROFILE_NOT_FOUND,
+      404,
+      'CHEF_PROFILE_NOT_FOUND',
+    );
+  }
+
+  private async _assertProfileExists(userId: string): Promise<void> {
+    await this._ensureProfile(userId);
   }
 
   private async _sendApprovalEmail(

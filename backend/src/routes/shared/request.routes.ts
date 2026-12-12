@@ -52,24 +52,23 @@ router.get(
 
 /**
  * GET /api/v1/requests/open
- * List all OPEN requests â€” CHEF only (browse available jobs).
+ * List all OPEN requests — CHEF or ADMIN (browse available jobs).
  * Must be declared before /:id to avoid route shadowing.
  */
 router.get(
   '/open',
-  ...(requireRole([Role.CHEF]) as RequestHandler[]),
+  ...(requireRole([Role.CHEF, Role.ADMIN]) as RequestHandler[]),
   handler(requestController.getOpen.bind(requestController)),
 );
 
 /**
  * GET /api/v1/requests/my
  * List the caller's own requests.
- * Accessible to USER (customer) and CHEF; CHEFs will receive an empty list
- * as they do not create requests.
+ * Accessible to USER (customer), CHEF, and ADMIN.
  */
 router.get(
   '/my',
-  ...(requireRole([Role.USER, Role.CHEF]) as RequestHandler[]),
+  ...(requireRole([Role.USER, Role.CHEF, Role.ADMIN]) as RequestHandler[]),
   handler(requestController.getMine.bind(requestController)),
 );
 

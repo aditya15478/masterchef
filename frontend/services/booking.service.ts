@@ -24,6 +24,7 @@ export interface GetBookingsParams {
   page?: number
   limit?: number
   status?: string
+  perspective?: 'USER' | 'CHEF'
 }
 
 // ── Service functions ─────────────────────────────────────────────────────────

@@ -20,7 +20,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { useAuthStore, type UserRole } from '@/store/auth.store'
+import { useAuthStore, useEffectiveRole, type UserRole } from '@/store/auth.store'
 import { useNotificationStore } from '@/store/notification.store'
 import { useSocket } from '@/hooks/useSocket'
 import { getNotifications, getUnreadCount } from '@/services/notification.service'
@@ -81,7 +81,8 @@ function getInitials(name: string) {
 // ══════════════════════════════════════════════════════════════
 
 export function Navbar() {
-  const { user, isAuthenticated, clearAuth } = useAuthStore()
+  const { user, isAuthenticated, clearAuth, setAdminView } = useAuthStore()
+  const effectiveRole = useEffectiveRole()
   const { unreadCount, setNotifications, setUnreadCount } = useNotificationStore()
   const { onEvent } = useSocket()
   const pathname = usePathname()
@@ -130,14 +131,24 @@ export function Navbar() {
     router.replace('/login')
   }
 
-  const navItems = getNavItems(user?.role)
+  function handleSwitchView(view: UserRole) {
+    setAdminView(view)
+    setMenuOpen(false)
+    if (view === 'ADMIN') {
+      router.push('/admin')
+    } else {
+      router.push('/dashboard')
+    }
+  }
+
+  const navItems = getNavItems(effectiveRole ?? user?.role)
 
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-border/70 bg-white/85 backdrop-blur-xl">
-      <div className="page-container flex h-16 items-center justify-between gap-6">
+      <div className="page-container flex h-16 items-center justify-between gap-4">
         {/* ── Logo ── */}
         <Link
-          href={isAuthenticated ? (user?.role === 'ADMIN' ? '/admin' : '/dashboard') : '/'}
+          href={isAuthenticated ? (effectiveRole === 'ADMIN' ? '/admin' : '/dashboard') : '/'}
           className="flex shrink-0 items-center gap-2.5 rounded-lg"
         >
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-white shadow-glow">
@@ -176,6 +187,32 @@ export function Navbar() {
 
         {/* ── Right cluster ── */}
         <div className="flex items-center gap-2">
+          {isAuthenticated && user && user.role === 'ADMIN' && (
+            <div
+              role="group"
+              aria-label="Super Admin view switcher"
+              className="hidden items-center gap-0.5 rounded-full border border-primary/25 bg-primary-50/70 p-0.5 lg:flex"
+            >
+              {(['ADMIN', 'USER', 'CHEF'] as const).map((view) => {
+                const active = effectiveRole === view
+                return (
+                  <button
+                    key={view}
+                    type="button"
+                    onClick={() => handleSwitchView(view)}
+                    className={cn(
+                      'rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all',
+                      active
+                        ? 'bg-primary text-white shadow-sm'
+                        : 'text-primary-800 hover:bg-white/80',
+                    )}
+                  >
+                    {view === 'ADMIN' ? 'Admin' : view === 'USER' ? 'User' : 'Chef'}
+                  </button>
+                )
+              })}
+            </div>
+          )}
           {isAuthenticated && user ? (
             <>
               <div className="relative">
@@ -225,9 +262,36 @@ export function Navbar() {
                       <p className="truncate text-sm font-semibold">{user.name}</p>
                       <p className="truncate text-xs text-muted-foreground">{user.email}</p>
                       <span className="mt-1.5 inline-block rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary">
-                        {user.role}
+                        {user.role === 'ADMIN' ? `SUPER ADMIN (${effectiveRole})` : user.role}
                       </span>
                     </div>
+                    {user.role === 'ADMIN' && (
+                      <div className="border-b border-border/70 px-3 py-2">
+                        <p className="mb-1.5 px-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                          Switch View
+                        </p>
+                        <div className="grid grid-cols-3 gap-1">
+                          {(['ADMIN', 'USER', 'CHEF'] as const).map((view) => {
+                            const active = effectiveRole === view
+                            return (
+                              <button
+                                key={view}
+                                type="button"
+                                onClick={() => handleSwitchView(view)}
+                                className={cn(
+                                  'rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors',
+                                  active
+                                    ? 'bg-primary text-white'
+                                    : 'bg-muted text-muted-foreground hover:text-foreground',
+                                )}
+                              >
+                                {view === 'ADMIN' ? 'Admin' : view === 'USER' ? 'User' : 'Chef'}
+                              </button>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    )}
                     <div className="p-1.5">
                       <Link href="/profile" role="menuitem" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm hover:bg-primary-50">
                         <User className="h-4 w-4 text-muted-foreground" /> Profile
@@ -269,10 +333,11 @@ export function Navbar() {
 
 export function MobileTabBar() {
   const { user, isAuthenticated } = useAuthStore()
+  const effectiveRole = useEffectiveRole()
   const pathname = usePathname()
   if (!isAuthenticated || !user) return null
 
-  const items = getNavItems(user.role).slice(0, 5)
+  const items = getNavItems(effectiveRole ?? user.role).slice(0, 5)
   return (
     <nav
       aria-label="Main"

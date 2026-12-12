@@ -20,7 +20,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { useAuthStore } from '@/store/auth.store'
+import { useAuthStore, useEffectiveRole } from '@/store/auth.store'
 import { useRouter } from 'next/navigation'
 import type { UserRole } from '@/store/auth.store'
 
@@ -87,6 +87,7 @@ interface SidebarProps {
 
 export function Sidebar({ mobileOpen, onMobileClose, onExpand, onCollapse }: SidebarProps) {
   const { user, clearAuth } = useAuthStore()
+  const effectiveRole = useEffectiveRole()
   const router = useRouter()
   const pathname = usePathname()
 
@@ -96,7 +97,7 @@ export function Sidebar({ mobileOpen, onMobileClose, onExpand, onCollapse }: Sid
     router.replace('/login')
   }
 
-  const navItems = getNavItems(user?.role)
+  const navItems = getNavItems(effectiveRole ?? user?.role)
   const initials = user ? getInitials(user.name) : '?'
 
   // ── Shared nav item renderer ──────────────────────────────

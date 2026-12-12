@@ -108,7 +108,12 @@ export class RequestController {
       const dto = req.body as UpdateRequestInput;
       const id = req.params['id'] as string;
 
-      const request = await requestService.update(req.user.userId, id, dto);
+      const request = await requestService.update(
+        req.user.userId,
+        id,
+        dto,
+        req.user.role as Role,
+      );
       successResponse(res, request, SUCCESS_MESSAGES.REQUEST_UPDATED);
     } catch (err) {
       next(err);
@@ -125,7 +130,11 @@ export class RequestController {
   async cancel(req: AuthRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const id = req.params['id'] as string;
-      const request = await requestService.cancel(req.user.userId, id);
+      const request = await requestService.cancel(
+        req.user.userId,
+        id,
+        req.user.role as Role,
+      );
       successResponse(res, request, SUCCESS_MESSAGES.REQUEST_CANCELLED);
     } catch (err) {
       next(err);

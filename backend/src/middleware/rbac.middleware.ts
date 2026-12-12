@@ -51,11 +51,11 @@ export function requireRole(roles: Role[]): RequestHandler[] {
 /** Allows only ADMIN users. */
 export const requireAdmin: RequestHandler[] = requireRole([Role.ADMIN]);
 
-/** Allows only CHEF users. */
-export const requireChef: RequestHandler[] = requireRole([Role.CHEF]);
+/** Allows CHEF users and Super Admin (ADMIN). */
+export const requireChef: RequestHandler[] = requireRole([Role.CHEF, Role.ADMIN]);
 
-/** Allows only USER (customer) users. */
-export const requireUser: RequestHandler[] = requireRole([Role.USER]);
+/** Allows USER (customer) users and Super Admin (ADMIN). */
+export const requireUser: RequestHandler[] = requireRole([Role.USER, Role.ADMIN]);
 
 /**
  * Allows any authenticated user regardless of role.

@@ -21,7 +21,7 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import { LoadingSpinner } from '@/components/common/LoadingSpinner'
-import { useAuthStore } from '@/store/auth.store'
+import { useAuthStore, useEffectiveRole } from '@/store/auth.store'
 import { useToast } from '@/hooks/useToast'
 import { apiClient } from '@/lib/axios'
 import { createOffer } from '@/services/booking.service'
@@ -42,6 +42,7 @@ export default function RequestDetailPage() {
   const params   = useParams<{ id: string }>()
   const router   = useRouter()
   const { user } = useAuthStore()
+  const effectiveRole = useEffectiveRole()
   const { toast }= useToast()
 
   const [request, setRequest]   = React.useState<BookingRequest | null>(null)
@@ -187,8 +188,8 @@ export default function RequestDetailPage() {
 
           </div>
 
-          {/* Sidebar — Chef accept/reject */}
-          {user?.role === Role.CHEF && request.status === RequestStatus.OPEN && (
+          {/* Sidebar — Chef (or Super Admin) accept/reject */}
+          {(effectiveRole === Role.CHEF || user?.role === Role.ADMIN) && request.status === RequestStatus.OPEN && (
             <div className="lg:col-span-2">
               <Card className="sticky top-28 rounded-2xl border-primary-200 shadow-card-md">
                 <CardHeader>

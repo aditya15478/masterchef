@@ -47,7 +47,7 @@ export class RequestService {
     role: Role,
     dto: CreateRequestDto,
   ): Promise<PrismaRequest> {
-    if (role !== Role.USER) {
+    if (role !== Role.USER && role !== Role.ADMIN) {
       throw new AppError(
         'Only customers can create cooking requests.',
         HTTP_STATUS.FORBIDDEN,
@@ -120,10 +120,11 @@ export class RequestService {
     userId: string,
     id: string,
     dto: UpdateRequestDto,
+    role?: Role,
   ): Promise<PrismaRequest> {
     const existing = await this.getById(id);
 
-    if (existing.userId !== userId) {
+    if (existing.userId !== userId && role !== Role.ADMIN) {
       throw new AppError(
         ERROR_MESSAGES.FORBIDDEN,
         HTTP_STATUS.FORBIDDEN,
@@ -156,10 +157,10 @@ export class RequestService {
    * Cancel a request.
    * Only the owner may cancel, and only when the request is still OPEN.
    */
-  async cancel(userId: string, id: string): Promise<PrismaRequest> {
+  async cancel(userId: string, id: string, role?: Role): Promise<PrismaRequest> {
     const existing = await this.getById(id);
 
-    if (existing.userId !== userId) {
+    if (existing.userId !== userId && role !== Role.ADMIN) {
       throw new AppError(
         ERROR_MESSAGES.FORBIDDEN,
         HTTP_STATUS.FORBIDDEN,

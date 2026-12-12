@@ -16,7 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { useAuthStore } from '@/store/auth.store'
+import { useAuthStore, useEffectiveRole } from '@/store/auth.store'
 import { useToast } from '@/hooks/useToast'
 import { apiClient } from '@/lib/axios'
 import { WalletPanel } from '@/components/wallet/WalletPanel'
@@ -39,6 +39,7 @@ const LIMIT = 15
 export default function PaymentsPage() {
   const router = useRouter()
   const { user, isAuthenticated, isHydrated, hydrateFromStorage } = useAuthStore()
+  const effectiveRole = useEffectiveRole()
   const { toast } = useToast()
 
   React.useEffect(() => { hydrateFromStorage() }, [hydrateFromStorage])
@@ -54,8 +55,9 @@ export default function PaymentsPage() {
   const [statusFilter, setStatusFilter] = React.useState<PaymentStatus | 'ALL'>('ALL')
   const [summary, setSummary]     = React.useState<EarningsSummary | null>(null)
 
-  const isChef  = user?.role === Role.CHEF
-  const isAdmin = user?.role === Role.ADMIN
+  const activeRole = effectiveRole ?? user?.role
+  const isChef  = activeRole === Role.CHEF
+  const isAdmin = activeRole === Role.ADMIN
 
   // ── Fetch ─────────────────────────────────────────────────────
 
@@ -91,7 +93,7 @@ export default function PaymentsPage() {
     fetchPayments(statusFilter, page)
   }, [statusFilter, page, fetchPayments])
 
-  const perspective = (user?.role ?? 'USER') as 'USER' | 'CHEF' | 'ADMIN'
+  const perspective = (activeRole ?? 'USER') as 'USER' | 'CHEF' | 'ADMIN'
 
   if (!isHydrated || !user) return null
 
@@ -113,7 +115,7 @@ export default function PaymentsPage() {
           </p>
         </div>
 
-        {user?.role === Role.USER && <WalletPanel role="USER" />}
+        {activeRole === Role.USER && <WalletPanel role="USER" />}
 
         {/* Chef earnings summary — always shown, skeleton while loading */}
         {isChef && (

@@ -115,7 +115,7 @@ export default function ProfilePage() {
     if (!user) return
     resetProfile({ name: user.name, email: user.email, phone: user.phone ?? '' })
 
-    if (user.role === Role.CHEF) {
+    if (user.role === Role.CHEF || user.role === Role.ADMIN) {
       apiClient
         .get<{ data: ChefProfile }>('/api/v1/chefs/me')
         .then(({ data }) => {
@@ -134,7 +134,7 @@ export default function ProfilePage() {
       .then(({ data }) => setAddresses(data.data))
       .catch(() => toast({ title: 'Could not load your saved addresses', variant: 'destructive' }))
 
-    if (user.role === Role.CHEF) {
+    if (user.role === Role.CHEF || user.role === Role.ADMIN) {
       apiClient
         .get<{ data: { photos: string[] } }>('/api/v1/chefs/photos')
         .then(({ data }) => setDishPhotos(data.data?.photos ?? []))
@@ -258,7 +258,9 @@ export default function ProfilePage() {
 
   const TABS: { id: Tab; label: string }[] = [
     { id: 'profile', label: 'Profile Info' },
-    ...(user?.role === Role.CHEF ? [{ id: 'chef' as Tab, label: 'Chef Profile' }] : []),
+    ...((user?.role === Role.CHEF || user?.role === Role.ADMIN)
+      ? [{ id: 'chef' as Tab, label: 'Chef Profile' }]
+      : []),
     { id: 'addresses', label: 'Addresses' },
   ]
 
@@ -492,8 +494,8 @@ export default function ProfilePage() {
           </Card>
         )}
 
-        {/* Dish Photos section — only for chefs in chef tab */}
-        {activeTab === 'chef' && user.role === Role.CHEF && (
+        {/* Dish Photos section — for chefs and super admin in chef tab */}
+        {activeTab === 'chef' && (user.role === Role.CHEF || user.role === Role.ADMIN) && (
           <Card className="rounded-2xl border-border bg-white shadow-card" role="region" aria-label="Dish photos">
             <CardHeader className="flex flex-row items-start justify-between gap-3">
               <div>

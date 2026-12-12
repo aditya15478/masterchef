@@ -181,10 +181,10 @@ export class BookingService {
    * Transitions the booking to ACCEPTED and the parent request to ASSIGNED.
    * All other PENDING bookings on the same request are rejected automatically.
    */
-  async accept(bookingId: string, chefUserId: string): Promise<Booking> {
+  async accept(bookingId: string, chefUserId: string, role?: Role): Promise<Booking> {
     const booking = await this.requireBooking(bookingId);
 
-    if (booking.chefId !== chefUserId) {
+    if (booking.chefId !== chefUserId && role !== Role.ADMIN) {
       throw new AppError(
         ERROR_MESSAGES.BOOKING_NOT_OWNED,
         HTTP_STATUS.FORBIDDEN,
@@ -241,10 +241,10 @@ export class BookingService {
   /**
    * The CHEF declines a PENDING booking request from a customer.
    */
-  async reject(bookingId: string, chefUserId: string): Promise<Booking> {
+  async reject(bookingId: string, chefUserId: string, role?: Role): Promise<Booking> {
     const booking = await this.requireBooking(bookingId);
 
-    if (booking.chefId !== chefUserId) {
+    if (booking.chefId !== chefUserId && role !== Role.ADMIN) {
       throw new AppError(
         ERROR_MESSAGES.BOOKING_NOT_OWNED,
         HTTP_STATUS.FORBIDDEN,
@@ -513,10 +513,10 @@ export class BookingService {
   /**
    * CHEF starts work on an ACCEPTED booking â€” transitions to IN_PROGRESS.
    */
-  async start(bookingId: string, chefUserId: string): Promise<Booking> {
+  async start(bookingId: string, chefUserId: string, role?: Role): Promise<Booking> {
     const booking = await this.requireBooking(bookingId);
 
-    if (booking.chefId !== chefUserId) {
+    if (booking.chefId !== chefUserId && role !== Role.ADMIN) {
       throw new AppError(
         ERROR_MESSAGES.BOOKING_NOT_OWNED,
         HTTP_STATUS.FORBIDDEN,
@@ -553,10 +553,10 @@ export class BookingService {
    * CHEF marks a booking as COMPLETED.
    * Triggers payment release calculation and emits completion event.
    */
-  async complete(bookingId: string, chefUserId: string): Promise<Booking> {
+  async complete(bookingId: string, chefUserId: string, role?: Role): Promise<Booking> {
     const booking = await this.requireBooking(bookingId);
 
-    if (booking.chefId !== chefUserId) {
+    if (booking.chefId !== chefUserId && role !== Role.ADMIN) {
       throw new AppError(
         ERROR_MESSAGES.BOOKING_NOT_OWNED,
         HTTP_STATUS.FORBIDDEN,

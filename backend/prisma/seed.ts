@@ -17,24 +17,71 @@ async function main(): Promise<void> {
   console.log("Starting database seed...");
 
   // ───────────────────────────────────────────────────────────
-  // 1. Admin user
+  // 1. Admin users (Super Admins)
   // ───────────────────────────────────────────────────────────
   const adminPasswordHash = await hashPassword("Admin@123");
 
-  const admin = await prisma.user.upsert({
-    where: { email: "admin@chefondemand.com" },
-    update: {},
-    create: {
-      name: "Super Admin",
-      email: "admin@chefondemand.com",
-      passwordHash: adminPasswordHash,
-      role: Role.ADMIN,
-      isVerified: true,
-      isSuspended: false,
-    },
-  });
+  const adminSeeds = [
+    { name: "Super Admin", email: "admin@gmail.com", phone: "+919876500000" },
+    { name: "Super Admin", email: "admin@chefondemand.com" },
+  ];
 
-  console.log(`Admin created: ${admin.email} (id: ${admin.id})`);
+  for (const adminSeed of adminSeeds) {
+    const admin = await prisma.user.upsert({
+      where: { email: adminSeed.email },
+      update: { role: Role.ADMIN, isVerified: true, isSuspended: false },
+      create: {
+        name: adminSeed.name,
+        email: adminSeed.email,
+        phone: adminSeed.phone,
+        passwordHash: adminPasswordHash,
+        role: Role.ADMIN,
+        isVerified: true,
+        isSuspended: false,
+      },
+    });
+
+    const existingAdminAddress = await prisma.userAddress.findFirst({
+      where: { userId: admin.id },
+    });
+    if (!existingAdminAddress) {
+      await prisma.userAddress.create({
+        data: {
+          userId: admin.id,
+          address: "1, Admin HQ, Bandra Kurla Complex",
+          city: "Mumbai",
+          state: "Maharashtra",
+          country: "India",
+          latitude: 19.0653,
+          longitude: 72.8682,
+          isDefault: true,
+        },
+      });
+    }
+
+    const existingAdminChefProfile = await prisma.chefProfile.findUnique({
+      where: { userId: admin.id },
+    });
+    if (!existingAdminChefProfile) {
+      await prisma.chefProfile.create({
+        data: {
+          userId: admin.id,
+          experienceYears: 10,
+          specialties: ["Indian", "Italian", "Continental"],
+          documents: [],
+          healthCertificate: null,
+          availabilityStatus: AvailabilityStatus.AVAILABLE,
+          isApproved: true,
+          rating: 5.0,
+          reviewsCount: 0,
+          bio: "Super Admin chef profile for testing and platform management.",
+          hourlyRate: 3000,
+        },
+      });
+    }
+
+    console.log(`Admin created: ${admin.email} (id: ${admin.id})`);
+  }
 
   // ───────────────────────────────────────────────────────────
   // 2. Chef users + profiles
@@ -58,6 +105,28 @@ async function main(): Promise<void> {
   }
 
   const chefSeeds: ChefSeedData[] = [
+    {
+      user: {
+        name: "Chef Demo",
+        email: "chef@gmail.com",
+        phone: "+919876500004",
+      },
+      profile: {
+        experienceYears: 10,
+        specialties: [
+          "Indian",
+          "North Indian",
+          "Italian",
+          "Continental",
+          "Chinese",
+        ],
+        bio:
+          "Experienced multi-cuisine private chef available for home dining, family meals, and special events.",
+        hourlyRate: 2500,
+        rating: 4.8,
+        reviewsCount: 42,
+      },
+    },
     {
       user: {
         name: "Marco Rossi",
@@ -193,6 +262,19 @@ async function main(): Promise<void> {
 
   const regularUserSeeds: RegularUserSeedData[] = [
     {
+      name: "User Demo",
+      email: "user@gmail.com",
+      phone: "+919876500014",
+      address: {
+        address: "101, Marine Drive Residency",
+        city: "Mumbai",
+        state: "Maharashtra",
+        country: "India",
+        latitude: 18.9432,
+        longitude: 72.8235,
+      },
+    },
+    {
       name: "Ananya Mehta",
       email: "ananya.mehta@example.com",
       phone: "+919876500011",
@@ -273,13 +355,16 @@ async function main(): Promise<void> {
   console.log("\nSeed completed successfully.");
   console.log("─────────────────────────────────────");
   console.log("Credentials summary:");
-  console.log("  Admin  : admin@chefondemand.com      / Admin@123");
-  console.log("  Chefs  : marco.rossi@chefondemand.com  / Chef@123");
-  console.log("           priya.sharma@chefondemand.com / Chef@123");
+  console.log("  Admin  : admin@gmail.com                / Admin@123");
+  console.log("           admin@chefondemand.com         / Admin@123");
+  console.log("  Chefs  : chef@gmail.com                 / Chef@123");
+  console.log("           marco.rossi@chefondemand.com   / Chef@123");
+  console.log("           priya.sharma@chefondemand.com  / Chef@123");
   console.log("           jeanpierre.dubois@chefondemand.com / Chef@123");
-  console.log("  Users  : ananya.mehta@example.com    / User@123");
-  console.log("           rahul.kapoor@example.com    / User@123");
-  console.log("           sneha.iyer@example.com      / User@123");
+  console.log("  Users  : user@gmail.com                 / User@123");
+  console.log("           ananya.mehta@example.com       / User@123");
+  console.log("           rahul.kapoor@example.com       / User@123");
+  console.log("           sneha.iyer@example.com         / User@123");
 }
 
 main()

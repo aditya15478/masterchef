@@ -18,6 +18,8 @@ interface AuthState {
   accessToken: string | null
   isAuthenticated: boolean
   isHydrated: boolean
+  /** Active view mode for ADMIN super-users ('ADMIN' | 'USER' | 'CHEF'). */
+  adminView: UserRole
 }
 
 interface AuthActions {
@@ -29,9 +31,24 @@ interface AuthActions {
   clearAuth: () => void
   /** Update the in-memory user object (e.g. after a profile update). */
   updateUser: (partial: Partial<AuthUser>) => void
+  /** Switch active perspective when logged in as ADMIN. */
+  setAdminView: (view: UserRole) => void
 }
 
 const USER_KEY = 'cod_user'
+const ADMIN_VIEW_KEY = 'cod_admin_view'
+
+function persistAdminView(view: UserRole): void {
+  if (typeof window === 'undefined') return
+  localStorage.setItem(ADMIN_VIEW_KEY, view)
+}
+
+function readAdminView(): UserRole {
+  if (typeof window === 'undefined') return 'ADMIN'
+  const raw = localStorage.getItem(ADMIN_VIEW_KEY)
+  if (raw === 'ADMIN' || raw === 'USER' || raw === 'CHEF') return raw
+  return 'ADMIN'
+}
 
 function persistUser(user: AuthUser): void {
   if (typeof window === 'undefined') return
@@ -60,6 +77,7 @@ export const useAuthStore = create<AuthState & AuthActions>((set) => ({
   accessToken: null,
   isAuthenticated: false,
   isHydrated: false,
+  adminView: 'ADMIN',
 
   // ── Actions ────────────────────────────────────────────────────────────────
   hydrateFromStorage: () => {
@@ -67,6 +85,7 @@ export const useAuthStore = create<AuthState & AuthActions>((set) => ({
       ? localStorage.getItem(TOKEN_KEY)
       : null
     const user = readPersistedUser()
+    const adminView = user?.role === 'ADMIN' ? readAdminView() : (user?.role ?? 'ADMIN')
 
     if (token && user) {
       set({
@@ -74,6 +93,7 @@ export const useAuthStore = create<AuthState & AuthActions>((set) => ({
         accessToken: token,
         isAuthenticated: true,
         isHydrated: true,
+        adminView,
       })
     } else {
       set({ isHydrated: true })
@@ -83,13 +103,21 @@ export const useAuthStore = create<AuthState & AuthActions>((set) => ({
   setAuth: (user: AuthUser, accessToken: string) => {
     setAccessToken(accessToken)
     persistUser(user)
-    set({ user, accessToken, isAuthenticated: true })
+    const defaultView: UserRole = user.role === 'ADMIN' ? 'ADMIN' : user.role
+    persistAdminView(defaultView)
+    set({ user, accessToken, isAuthenticated: true, adminView: defaultView })
   },
 
   clearAuth: () => {
     removeAccessToken()
     clearPersistedUser()
-    set({ user: null, accessToken: null, isAuthenticated: false })
+    if (typeof window !== 'undefined') localStorage.removeItem(ADMIN_VIEW_KEY)
+    set({ user: null, accessToken: null, isAuthenticated: false, adminView: 'ADMIN' })
+  },
+
+  setAdminView: (view: UserRole) => {
+    persistAdminView(view)
+    set({ adminView: view })
   },
 
   updateUser: (partial: Partial<AuthUser>) => {
@@ -105,6 +133,18 @@ export const useAuthStore = create<AuthState & AuthActions>((set) => ({
 /** Convenience selector — returns the current user's role or null. */
 export function useCurrentRole(): UserRole | null {
   return useAuthStore((s) => s.user?.role ?? null)
+}
+
+/**
+ * Returns the effective UI role: for ADMIN users, reflects the active
+ * Super Admin view switcher ('ADMIN' | 'USER' | 'CHEF'); for all others,
+ * returns their actual role.
+ */
+export function useEffectiveRole(): UserRole | null {
+  return useAuthStore((s) => {
+    if (!s.user) return null
+    return s.user.role === 'ADMIN' ? s.adminView : s.user.role
+  })
 }
 
 /** Returns true when the user is authenticated and their role matches. */

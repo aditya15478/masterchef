@@ -1,4 +1,5 @@
 import { Router, Request, Response, NextFunction } from 'express';
+import { Role } from '@prisma/client';
 import { z } from 'zod';
 import { authenticate } from '@middleware/auth.middleware';
 import { requireUser, requireChef } from '@middleware/rbac.middleware';
@@ -65,9 +66,9 @@ router.post('/pay-at-delivery', ...requireUser, validate(bookingIdSchema), h(asy
   successResponse(res, await walletService.choosePayAtDelivery(req.body.bookingId, req.user.userId), 'Pay at delivery selected');
 }));
 
-/** POST /api/v1/wallet/confirm-cash — chef confirms cash collected */
+/** POST /api/v1/wallet/confirm-cash — chef (or admin) confirms cash collected */
 router.post('/confirm-cash', ...requireChef, validate(bookingIdSchema), h(async (req, res) => {
-  successResponse(res, await walletService.confirmCashReceived(req.body.bookingId, req.user.userId), 'Cash payment confirmed');
+  successResponse(res, await walletService.confirmCashReceived(req.body.bookingId, req.user.userId, req.user.role as Role), 'Cash payment confirmed');
 }));
 
 export default router;

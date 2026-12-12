@@ -1,4 +1,4 @@
-import { BookingStatus, PaymentMethod, PaymentStatus, Prisma, WalletTxnType } from '@prisma/client';
+import { BookingStatus, PaymentMethod, PaymentStatus, Prisma, Role, WalletTxnType } from '@prisma/client';
 import { prisma } from '@config/database';
 import { logger } from '@config/logger';
 import { PLATFORM_COMMISSION, HTTP_STATUS } from '@constants/index';
@@ -223,10 +223,10 @@ export class WalletService {
    * Pay-at-delivery, cash route: the chef confirms they collected the cash.
    * The chef keeps the cash, so the platform's commission is debited from their wallet.
    */
-  async confirmCashReceived(bookingId: string, chefId: string) {
+  async confirmCashReceived(bookingId: string, chefId: string, role?: Role) {
     const booking = await prisma.booking.findUnique({ where: { id: bookingId }, include: { payment: true } });
     if (!booking) throw bad('Booking not found', 'NOT_FOUND', HTTP_STATUS.NOT_FOUND);
-    if (booking.chefId !== chefId) throw bad('This is not your booking.', 'FORBIDDEN', HTTP_STATUS.FORBIDDEN);
+    if (booking.chefId !== chefId && role !== Role.ADMIN) throw bad('This is not your booking.', 'FORBIDDEN', HTTP_STATUS.FORBIDDEN);
     if (booking.bookingStatus !== BookingStatus.IN_PROGRESS && booking.bookingStatus !== BookingStatus.COMPLETED) {
       throw bad('You can confirm cash once the job has started.', 'INVALID_STATUS');
     }
@@ -238,7 +238,7 @@ export class WalletService {
     await prisma.$transaction(async (tx) => {
       await tx.payment.update({ where: { id: payment.id }, data: { paymentStatus: PaymentStatus.COMPLETED } });
       if (fee > 0) {
-        await applyWalletChange(tx, chefId, -fee, WalletTxnType.PLATFORM_FEE, 'Platform commission on cash booking', bookingId);
+        await applyWalletChange(tx, booking.chefId, -fee, WalletTxnType.PLATFORM_FEE, 'Platform commission on cash booking', bookingId);
       }
     });
     return prisma.payment.findUniqueOrThrow({ where: { bookingId } });

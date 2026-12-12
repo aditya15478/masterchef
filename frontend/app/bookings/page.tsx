@@ -8,7 +8,7 @@ import { CancelBookingDialog } from '@/components/bookings/CancelBookingDialog'
 import { Pagination } from '@/components/common/Pagination'
 import { EmptyState } from '@/components/common/EmptyState'
 import { LoadingSpinner } from '@/components/common/LoadingSpinner'
-import { useAuthStore } from '@/store/auth.store'
+import { useAuthStore, useEffectiveRole } from '@/store/auth.store'
 import { useToast } from '@/hooks/useToast'
 import { apiClient } from '@/lib/axios'
 import { BookingStatus, Role } from '@/types'
@@ -162,6 +162,7 @@ function BookingCalendar({ acceptedBookings }: { acceptedBookings: Booking[] }) 
 export default function BookingsPage() {
   const router = useRouter()
   const { user, isAuthenticated, isHydrated, hydrateFromStorage } = useAuthStore()
+  const effectiveRole = useEffectiveRole()
   const { toast } = useToast()
 
   React.useEffect(() => { hydrateFromStorage() }, [hydrateFromStorage])
@@ -170,7 +171,8 @@ export default function BookingsPage() {
     if (isHydrated && !isAuthenticated) router.replace('/login')
   }, [isHydrated, isAuthenticated, router])
 
-  const isChef = user?.role === Role.CHEF
+  const isChef = effectiveRole === Role.CHEF
+  const isAdminView = effectiveRole === Role.ADMIN
 
   const [activeTab, setActiveTab] = React.useState<BookingStatus | 'ALL'>(
     isChef ? BookingStatus.ACCEPTED : 'ALL',
@@ -181,13 +183,18 @@ export default function BookingsPage() {
   const [page, setPage]             = React.useState(1)
   const [totalPages, setTotalPages] = React.useState(1)
 
+  React.useEffect(() => {
+    setActiveTab(isChef ? BookingStatus.ACCEPTED : 'ALL')
+    setPage(1)
+  }, [isChef])
+
   const tabs = isChef ? CHEF_TABS : USER_TABS
 
   // Fetch all accepted bookings for calendar (chef only)
   React.useEffect(() => {
     if (!isChef) return
     apiClient
-      .get<PaginatedResponse<Booking>>('/api/v1/bookings/my?status=ACCEPTED&limit=100')
+      .get<PaginatedResponse<Booking>>('/api/v1/bookings/my?status=ACCEPTED&limit=100&perspective=CHEF')
       .then(({ data }) => setAllAccepted(data.data))
       .catch(() => null)
   }, [isChef])
@@ -200,8 +207,11 @@ export default function BookingsPage() {
       const params = new URLSearchParams({ page: String(pg), limit: String(LIMIT) })
       if (status !== 'ALL') params.set('status', status)
 
-      const endpoint =
-        user?.role === Role.ADMIN ? '/api/v1/bookings' : '/api/v1/bookings/my'
+      if (!isAdminView) {
+        params.set('perspective', isChef ? 'CHEF' : 'USER')
+      }
+
+      const endpoint = isAdminView ? '/api/v1/bookings' : '/api/v1/bookings/my'
 
       const { data } = await apiClient.get<PaginatedResponse<Booking>>(
         `${endpoint}?${params.toString()}`,
@@ -213,7 +223,7 @@ export default function BookingsPage() {
     } finally {
       setLoading(false)
     }
-  }, [user?.role, toast])
+  }, [isAdminView, isChef, toast])
 
   React.useEffect(() => {
     fetchBookings(activeTab, page)
@@ -240,7 +250,7 @@ export default function BookingsPage() {
       // Refresh calendar data if accepted
       if (action === 'accept' && isChef) {
         apiClient
-          .get<PaginatedResponse<Booking>>('/api/v1/bookings/my?status=ACCEPTED&limit=100')
+          .get<PaginatedResponse<Booking>>('/api/v1/bookings/my?status=ACCEPTED&limit=100&perspective=CHEF')
           .then(({ data }) => setAllAccepted(data.data))
           .catch(() => null)
       }
@@ -249,7 +259,7 @@ export default function BookingsPage() {
     }
   }
 
-  const perspective = (user?.role ?? 'USER') as 'USER' | 'CHEF' | 'ADMIN'
+  const perspective = (effectiveRole ?? user?.role ?? 'USER') as 'USER' | 'CHEF' | 'ADMIN'
 
   if (!isHydrated || !user) return null
 
@@ -263,7 +273,7 @@ export default function BookingsPage() {
           <p className="mt-1.5 text-sm text-muted-foreground">
             {isChef
               ? 'Your confirmed and completed bookings.'
-              : user?.role === Role.ADMIN
+              : isAdminView
               ? 'All platform bookings.'
               : 'Your booking history and upcoming sessions.'}
           </p>

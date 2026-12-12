@@ -1,4 +1,4 @@
-﻿import { ChefProfile, AvailabilityStatus, Prisma, BookingStatus, PaymentStatus } from '@prisma/client';
+﻿import { ChefProfile, AvailabilityStatus, Prisma, BookingStatus, PaymentStatus, Role } from '@prisma/client';
 import { prisma } from '@config/database';
 import { redisGet, redisSet, redisDel } from '@config/redis';
 import { PaginationParams, PaginatedResult } from '@app-types/index';
@@ -76,10 +76,10 @@ export class ChefRepository {
     const { skip, take } = getPrismaSkipTake(params);
 
     const where: Prisma.ChefProfileWhereInput = adminView
-      ? {}
+      ? { user: { role: Role.CHEF } }
       : {
           isApproved: true,
-          user: { isSuspended: false },
+          user: { isSuspended: false, role: Role.CHEF },
         };
 
     // Admin-only filter: narrow the otherwise-unrestricted admin view down
@@ -251,7 +251,7 @@ export class ChefRepository {
 
     const andClauses: Prisma.ChefProfileWhereInput[] = [
       { isApproved: true },
-      { user: { isSuspended: false } },
+      { user: { isSuspended: false, role: Role.CHEF } },
     ];
 
     if (filters.cuisine) {

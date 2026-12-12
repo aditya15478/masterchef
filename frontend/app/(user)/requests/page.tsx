@@ -10,7 +10,7 @@ import { Pagination } from '@/components/common/Pagination'
 import { EmptyState } from '@/components/common/EmptyState'
 import { LoadingSpinner } from '@/components/common/LoadingSpinner'
 import { Button } from '@/components/ui/button'
-import { useAuthStore } from '@/store/auth.store'
+import { useAuthStore, useEffectiveRole } from '@/store/auth.store'
 import { useToast } from '@/hooks/useToast'
 import { apiClient } from '@/lib/axios'
 import { createOffer, getMyBookings } from '@/services/booking.service'
@@ -44,6 +44,7 @@ const LIMIT = 12
 
 export default function RequestsPage() {
   const { user, isAuthenticated, isHydrated, hydrateFromStorage } = useAuthStore()
+  const effectiveRole = useEffectiveRole()
   const { toast } = useToast()
   const router = useRouter()
 
@@ -53,18 +54,24 @@ export default function RequestsPage() {
     if (isHydrated && !isAuthenticated) router.replace('/login')
   }, [isHydrated, isAuthenticated, router])
 
+  const isChef  = effectiveRole === Role.CHEF
+  const isAdmin = effectiveRole === Role.ADMIN
+  const tabs    = isChef ? CHEF_TABS : USER_TABS
+
   const [activeTab, setActiveTab] = React.useState<RequestStatus | 'ALL'>(
-    user?.role === Role.CHEF ? RequestStatus.OPEN : 'ALL',
+    isChef ? RequestStatus.OPEN : 'ALL',
   )
+
+  React.useEffect(() => {
+    setActiveTab(isChef ? RequestStatus.OPEN : 'ALL')
+    setPage(1)
+  }, [isChef])
+
   const [requests, setRequests]   = React.useState<BookingRequest[]>([])
   const [loading, setLoading]     = React.useState(true)
   const [page, setPage]           = React.useState(1)
   const [totalPages, setTotalPages] = React.useState(1)
   const [actioningId, setActioningId] = React.useState<string | null>(null)
-
-  const isChef  = user?.role === Role.CHEF
-  const isAdmin = user?.role === Role.ADMIN
-  const tabs    = isChef ? CHEF_TABS : USER_TABS
 
   // ── Fetch ─────────────────────────────────────────────────────
 
@@ -130,7 +137,7 @@ export default function RequestsPage() {
     toast({ title: 'Request skipped', description: `"${request.dishName}" remains open for other chefs.` })
   }
 
-  const perspective = (user?.role ?? 'USER') as 'USER' | 'CHEF' | 'ADMIN'
+  const perspective = (effectiveRole ?? user?.role ?? 'USER') as 'USER' | 'CHEF' | 'ADMIN'
 
   if (!isHydrated || !user) return null
 
