@@ -1,4 +1,5 @@
 ﻿import nodemailer, { Transporter, SendMailOptions } from 'nodemailer';
+import { config } from '@config/env';
 import { BookingEmailDetails } from '@app-types/index';
 
 // ---------------------------------------------------------------------------
@@ -54,8 +55,8 @@ function getTransporter(): Transporter {
 // ---------------------------------------------------------------------------
 
 const APP_NAME = 'ChefOnDemand';
-const SUPPORT_EMAIL = process.env['SUPPORT_EMAIL'] ?? 'support@chefondemand.com';
-const APP_URL = process.env['APP_URL'] ?? 'https://chefondemand.com';
+const SUPPORT_EMAIL = config.SUPPORT_EMAIL;
+const APP_URL = config.APP_URL;
 
 /** Shared HTML wrapper so all emails have a consistent look. */
 function wrapInEmailShell(title: string, bodyHtml: string): string {
@@ -204,7 +205,7 @@ export async function sendPasswordResetEmail(
   email: string,
   token: string,
 ): Promise<void> {
-  const resetUrl = `${APP_URL}/auth/reset-password?token=${encodeURIComponent(token)}`;
+  const resetUrl = `${APP_URL}/reset-password?token=${encodeURIComponent(token)}`;
   const subject = `Reset your ${APP_NAME} password`;
   const html = wrapInEmailShell(
     subject,

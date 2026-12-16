@@ -28,7 +28,7 @@ frontend/   Next.js 14 (App Router) + TypeScript, Tailwind CSS, React Query, Zus
 cd backend
 npm install
 cp .env.example .env        # fill in DATABASE_URL, JWT secrets, etc. — see below
-npx prisma db push          # sync the schema to your database (no migration history in this repo yet)
+npx prisma migrate deploy   # apply the migrations to your database
 npm run prisma:seed         # optional: seed demo admin/chef/user accounts
 npm run dev                 # http://localhost:5000
 
@@ -77,3 +77,7 @@ Test coverage is currently targeted at previously-fixed regressions (payment acc
 - No OpenAPI/Swagger documentation.
 - No error-tracking integration (e.g. Sentry) — errors are logged via Winston (`backend/src/config/logger.ts`) only.
 - The public marketing pages for `/pricing`, full chef FAQ, and a from-scratch legal review of `/privacy` and `/terms` are still placeholders.
+
+
+## Deploying
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the Vercel + Railway + hosted-Postgres go-live guide.

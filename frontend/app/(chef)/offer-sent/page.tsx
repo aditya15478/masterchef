@@ -76,7 +76,7 @@ export default function OfferSentPage() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-lg pb-16 pt-4">
+      <div className="w-full pb-16 pt-4">
 
         {/* ── Animated entry wrapper ── */}
         <div

@@ -1,6 +1,6 @@
 import { Server as HttpServer } from 'http';
 import { Server as SocketServer, Socket } from 'socket.io';
-import { config } from '@config/env';
+import { isOriginAllowed } from '@config/cors';
 import { logger } from '@config/logger';
 import { verifyAccessToken } from '@config/jwt';
 import { registerChatHandlers } from '@websocket/handlers/chat.handler';
@@ -39,7 +39,8 @@ export function initSocketServer(httpServer: HttpServer): SocketServer {
 
   io = new SocketServer(httpServer, {
     cors: {
-      origin: config.ALLOWED_ORIGINS,
+      origin: (origin, callback) =>
+        callback(null, !origin || isOriginAllowed(origin)),
       methods: ['GET', 'POST'],
       credentials: true,
     },

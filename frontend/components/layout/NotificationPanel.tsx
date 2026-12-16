@@ -95,7 +95,7 @@ export function NotificationPanel({ open, onClose, loading }: NotificationPanelP
   return (
     <div
       ref={panelRef}
-      className="absolute right-0 top-full mt-2 w-[340px] max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-white shadow-card-xl overflow-hidden z-50"
+      className="fixed inset-x-3 top-[4.25rem] z-50 overflow-hidden rounded-2xl border border-border bg-card shadow-card-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[340px]"
     >
       {/* Header */}
       <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-border bg-muted/50">

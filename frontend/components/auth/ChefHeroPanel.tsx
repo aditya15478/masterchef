@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 
 // ══════════════════════════════════════════════════════════════
 // ChefHeroPanel — full-panel video that blends into background
@@ -16,6 +16,17 @@ export function ChefHeroPanel() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [videoReady, setVideoReady] = useState(false)
 
+  useEffect(() => {
+    const el = videoRef.current
+    if (!el) return
+    if (el.readyState >= 2) {
+      setVideoReady(true)
+    }
+    el.play().catch(() => {
+      // Autoplay fallback handled by muted + playsInline; ignore if blocked
+    })
+  }, [])
+
   return (
     <div className="absolute inset-0 overflow-hidden" style={{ background: BG }}>
 
@@ -27,18 +38,15 @@ export function ChefHeroPanel() {
         loop
         muted
         playsInline
+        preload="auto"
         disablePictureInPicture
+        onLoadedData={() => setVideoReady(true)}
         onCanPlay={() => setVideoReady(true)}
         onError={() => setVideoReady(false)}
-        className="absolute object-contain"
+        className="absolute left-1/2 top-1/2 h-full w-full -translate-x-1/2 -translate-y-1/2 object-contain lg:top-[38%]"
         style={{
-          width: '100%',
-          height: '100%',
-          left: '50%',
-          top: '38%',
-          transform: 'translate(-50%, -50%)',
           opacity: videoReady ? 1 : 0,
-          transition: 'opacity 1s ease',
+          transition: 'opacity 0.6s ease',
         }}
       />
 

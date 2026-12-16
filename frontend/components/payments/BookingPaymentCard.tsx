@@ -109,7 +109,7 @@ export function BookingPaymentCard({ booking, payment, role, onChanged }: Props)
 
         {/* CHEF */}
         {role === 'CHEF' && pendingDelivery && jobStarted && (
-          <div className="space-y-3 rounded-2xl border border-border bg-white p-4 text-center">
+          <div className="space-y-3 rounded-2xl border border-border bg-card p-4 text-center">
             <p className="flex items-center justify-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               <QrCode className="h-4 w-4" aria-hidden="true" /> Collect {inr(amount)}
             </p>

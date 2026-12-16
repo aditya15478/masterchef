@@ -4,7 +4,12 @@ import axios, {
   type InternalAxiosRequestConfig,
 } from 'axios'
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000'
+// Set NEXT_PUBLIC_API_URL in frontend/.env.local (local) or the Vercel dashboard (prod).
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? ''
+if (!API_URL && typeof window !== 'undefined') {
+  // eslint-disable-next-line no-console
+  console.error('NEXT_PUBLIC_API_URL is not set: API calls will fail.')
+}
 
 /**
  * Keys used for persisting auth tokens in localStorage.

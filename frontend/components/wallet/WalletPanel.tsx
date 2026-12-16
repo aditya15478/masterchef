@@ -181,7 +181,7 @@ export function WalletPanel({ role }: { role: 'USER' | 'CHEF' }) {
   const balance = wallet?.balance ?? 0
 
   return (
-    <section className="rounded-2xl border border-border bg-white p-5 shadow-card" aria-label="Wallet">
+    <section className="rounded-2xl border border-border bg-card p-5 shadow-card" aria-label="Wallet">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-100 text-primary-800">
@@ -266,7 +266,7 @@ export function WalletPanel({ role }: { role: 'USER' | 'CHEF' }) {
       )}
 
       <Dialog open={modal !== null} onOpenChange={(o) => !o && setModal(null)}>
-        <DialogContent className="max-w-md rounded-3xl bg-white">
+        <DialogContent className="max-w-md rounded-3xl bg-card">
           {modal === 'add' && (
             <>
               <DialogHeader>

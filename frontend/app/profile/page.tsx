@@ -268,7 +268,7 @@ export default function ProfilePage() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-3xl space-y-6">
+      <div className="w-full space-y-6">
         {/* Header */}
         <div>
           <p className="eyebrow">Account</p>
@@ -279,7 +279,7 @@ export default function ProfilePage() {
         </div>
 
         {/* Avatar card */}
-        <Card className="overflow-hidden rounded-3xl border-border bg-white shadow-card-md">
+        <Card className="overflow-hidden rounded-3xl border-border bg-card shadow-card-md">
           <div className="surface-hero bg-dots h-28 sm:h-36" aria-hidden="true" />
           <CardContent className="flex flex-col gap-4 px-6 pb-6 pt-0 sm:flex-row sm:items-end sm:gap-5">
             <div className="relative -mt-12 w-fit sm:-mt-14">
@@ -335,7 +335,7 @@ export default function ProfilePage() {
               className={`whitespace-nowrap rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 activeTab === tab.id
                   ? 'border-primary bg-primary text-white shadow-card'
-                  : 'border-border bg-white text-muted-foreground hover:border-primary/40 hover:bg-primary-50 hover:text-primary'
+                  : 'border-border bg-card text-muted-foreground hover:border-primary/40 hover:bg-primary-50 hover:text-primary'
               }`}
             >
               {tab.label}
@@ -345,7 +345,7 @@ export default function ProfilePage() {
 
         {/* Profile Info tab */}
         {activeTab === 'profile' && (
-          <Card className="rounded-2xl border-border bg-white shadow-card" role="tabpanel">
+          <Card className="rounded-2xl border-border bg-card shadow-card" role="tabpanel">
             <CardHeader>
               <CardTitle className="font-display">Personal Information</CardTitle>
               <CardDescription>Update your name, email and phone number.</CardDescription>
@@ -411,7 +411,7 @@ export default function ProfilePage() {
 
         {/* Chef Profile tab */}
         {activeTab === 'chef' && user.role === Role.CHEF && (
-          <Card className="rounded-2xl border-border bg-white shadow-card" role="tabpanel">
+          <Card className="rounded-2xl border-border bg-card shadow-card" role="tabpanel">
             <CardHeader>
               <CardTitle className="font-display">Chef Profile</CardTitle>
               <CardDescription>
@@ -496,7 +496,7 @@ export default function ProfilePage() {
 
         {/* Dish Photos section — for chefs and super admin in chef tab */}
         {activeTab === 'chef' && (user.role === Role.CHEF || user.role === Role.ADMIN) && (
-          <Card className="rounded-2xl border-border bg-white shadow-card" role="region" aria-label="Dish photos">
+          <Card className="rounded-2xl border-border bg-card shadow-card" role="region" aria-label="Dish photos">
             <CardHeader className="flex flex-row items-start justify-between gap-3">
               <div>
                 <CardTitle className="font-display">Dish Photos</CardTitle>
@@ -632,7 +632,7 @@ export default function ProfilePage() {
                 Add new address
               </Button>
             ) : (
-              <Card className="rounded-2xl border-border bg-white shadow-card">
+              <Card className="rounded-2xl border-border bg-card shadow-card">
                 <CardHeader>
                   <CardTitle className="text-base">New address</CardTitle>
                 </CardHeader>

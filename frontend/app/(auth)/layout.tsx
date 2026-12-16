@@ -20,25 +20,24 @@ const STATS = [
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen bg-white">
+    <div className="flex min-h-screen flex-col bg-background lg:flex-row">
 
       {/* ════════════════════════════════════════════════════════
-          LEFT — Video fills the entire panel, text overlaid
-          The video blends into the dark background via vignettes
-          in ChefHeroPanel — no hard box border anywhere.
+          LEFT / TOP — Video fills the panel, text overlaid
+          Visible on both mobile (top hero banner) and desktop (left split)
           ════════════════════════════════════════════════════════ */}
       <aside
-        className="hidden lg:flex lg:w-[52%] xl:w-[56%] relative overflow-hidden flex-col"
+        className="relative flex h-64 w-full shrink-0 flex-col overflow-hidden sm:h-80 lg:h-auto lg:min-h-screen lg:w-[52%] xl:w-[56%]"
         style={{ background: '#050e06' }}
       >
         {/* Full-panel video with integrated vignettes */}
         <ChefHeroPanel />
 
         {/* All text content sits above the video via z-10 */}
-        <div className="relative z-10 flex flex-col h-full">
+        <div className="relative z-10 flex h-full flex-col">
 
           {/* ── Logo — floats top-left over the faded top edge ── */}
-          <div className="flex items-center gap-2.5 px-9 pt-8 shrink-0">
+          <Link href="/" className="flex w-fit shrink-0 items-center gap-2.5 px-5 pt-4 sm:px-8 sm:pt-6 lg:px-9 lg:pt-8">
             <div
               className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary"
               style={{ boxShadow: '0 0 18px rgba(22,163,74,0.5)' }}
@@ -48,15 +47,15 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             <span className="text-base font-bold tracking-tight text-white">
               Chef<span style={{ color: '#4ade80' }}>OnDemand</span>
             </span>
-          </div>
+          </Link>
 
           {/* Spacer — video occupies the upper ~60% visually */}
           <div className="flex-1" />
 
           {/* ── Marketing text — sits over the bottom gradient ── */}
-          <div className="px-9 pb-8 shrink-0">
+          <div className="shrink-0 px-5 pb-4 sm:px-8 sm:pb-6 lg:px-9 lg:pb-8">
 
-            <h2 className="text-[1.35rem] font-extrabold leading-snug text-white">
+            <h2 className="text-lg font-extrabold leading-snug text-white sm:text-[1.35rem]">
               Restaurant-quality meals,{' '}
               <span
                 style={{
@@ -70,12 +69,12 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
               </span>
             </h2>
 
-            {/* Stats strip */}
-            <div className="mt-4 grid grid-cols-4 gap-2">
+            {/* Stats strip — shown from sm upward to keep phone video unobstructed */}
+            <div className="mt-3 hidden grid-cols-4 gap-2 sm:mt-4 sm:grid">
               {STATS.map(({ stat, label }) => (
                 <div
                   key={label}
-                  className="rounded-xl px-2.5 py-2.5 text-center"
+                  className="rounded-xl px-2.5 py-2 text-center lg:py-2.5"
                   style={{
                     background: 'rgba(255,255,255,0.07)',
                     border: '1px solid rgba(255,255,255,0.09)',
@@ -83,9 +82,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                     WebkitBackdropFilter: 'blur(6px)',
                   }}
                 >
-                  <p className="text-[0.9rem] font-bold leading-none text-white">{stat}</p>
+                  <p className="text-[0.85rem] font-bold leading-none text-white lg:text-[0.9rem]">{stat}</p>
                   <p
-                    className="mt-1 text-[0.62rem] font-medium leading-tight"
+                    className="mt-1 text-[0.6rem] font-medium leading-tight lg:text-[0.62rem]"
                     style={{ color: 'rgba(255,255,255,0.52)' }}
                   >
                     {label}
@@ -95,22 +94,16 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             </div>
 
             {/* Footer */}
-            <p className="mt-5 text-[10.5px]" style={{ color: 'rgba(255,255,255,0.2)' }}>
+            <p className="mt-5 hidden text-[10.5px] lg:block" style={{ color: 'rgba(255,255,255,0.2)' }}>
               &copy; {new Date().getFullYear()} ChefOnDemand. All rights reserved.
             </p>
           </div>
         </div>
       </aside>
 
-      {/* RIGHT — form */}
-      <main className="relative flex flex-1 flex-col items-center justify-center bg-gradient-to-b from-primary-50/60 to-white px-4 py-10 sm:px-10">
-        <Link href="/" className="mb-8 flex items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-700">
-            <ChefHat className="h-5 w-5 text-white" aria-hidden="true" />
-          </span>
-          <span className="text-base font-bold tracking-tight text-foreground">ChefOnDemand</span>
-        </Link>
-        <div className="w-full max-w-md animate-fade-in rounded-3xl border border-border bg-white p-6 shadow-card-lg sm:p-8">
+      {/* RIGHT / BOTTOM — form */}
+      <main className="relative flex flex-1 flex-col items-center justify-start bg-gradient-to-b from-primary-50/50 to-background px-4 py-6 sm:px-10 sm:py-10 lg:justify-center">
+        <div className="w-full max-w-md animate-fade-in rounded-3xl border border-border bg-card p-5 shadow-card-lg sm:p-8">
           {children}
         </div>
       </main>

@@ -94,7 +94,7 @@ export function BookingCard({ booking, perspective, onAction, className }: Booki
   return (
     <Card
       className={cn(
-        'group relative overflow-hidden rounded-2xl border-border bg-white pl-1.5 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card-md',
+        'group relative overflow-hidden rounded-2xl border-border bg-card pl-1.5 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card-md',
         className,
       )}
     >

@@ -4,7 +4,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 
 function StatCardSkeleton() {
   return (
-    <div className="rounded-2xl border border-border bg-white p-5 flex flex-col gap-3 shadow-card">
+    <div className="rounded-2xl border border-border bg-card p-5 flex flex-col gap-3 shadow-card">
       <div className="flex items-center justify-between">
         <Skeleton className="h-4 w-28" />
         <Skeleton className="h-11 w-11 rounded-full" />
@@ -52,7 +52,7 @@ export default function DashboardLoading() {
       {/* Content grid */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Main list */}
-        <div className="lg:col-span-2 rounded-2xl border border-border bg-white shadow-card">
+        <div className="lg:col-span-2 rounded-2xl border border-border bg-card shadow-card">
           <div className="flex items-center justify-between border-b border-border px-5 py-4">
             <Skeleton className="h-5 w-36" />
             <Skeleton className="h-8 w-20 rounded-full" />
@@ -66,7 +66,7 @@ export default function DashboardLoading() {
         </div>
 
         {/* Side panel */}
-        <div className="rounded-2xl border border-border bg-white shadow-card">
+        <div className="rounded-2xl border border-border bg-card shadow-card">
           <div className="border-b border-border px-5 py-4">
             <Skeleton className="h-5 w-28" />
           </div>

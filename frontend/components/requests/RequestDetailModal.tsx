@@ -99,7 +99,7 @@ export function RequestDetailModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative w-full sm:max-w-lg flex flex-col bg-white rounded-t-3xl sm:rounded-3xl overflow-hidden max-h-[92dvh] shadow-card-xl"
+        className="relative w-full sm:max-w-lg flex flex-col bg-card rounded-t-3xl sm:rounded-3xl overflow-hidden max-h-[92dvh] shadow-card-xl"
       >
         {/* Mobile drag handle */}
         <div className="flex justify-center pt-3 pb-1 shrink-0 sm:hidden">
@@ -128,7 +128,7 @@ export function RequestDetailModal({
         <div className="flex-1 overflow-y-auto px-5 py-4 flex flex-col gap-4">
 
           {/* Core details */}
-          <div className="rounded-2xl border border-border overflow-hidden divide-y divide-border bg-white">
+          <div className="rounded-2xl border border-border overflow-hidden divide-y divide-border bg-card">
             {coreRows.map((r) => (
               <div key={r.label} className="flex items-center justify-between px-4 py-2.5 gap-4">
                 <span className="text-xs font-medium text-muted-foreground shrink-0 min-w-[80px]">{r.label}</span>
@@ -194,7 +194,7 @@ export function RequestDetailModal({
 
         {/* Sticky footer — Accept + Reject */}
         {(onAccept || onReject) && (
-          <div className="px-5 py-4 border-t border-border shrink-0 bg-white flex flex-col gap-2.5">
+          <div className="px-5 py-4 border-t border-border shrink-0 bg-card flex flex-col gap-2.5">
             <Button size="lg" className="w-full font-bold text-base gap-2 shadow-glow" onClick={onAccept} disabled={isActioning}>
               {isActioning
                 ? <><Loader2 className="h-5 w-5 animate-spin" /> Accepting…</>

@@ -14,7 +14,7 @@ const badgeVariants = cva(
         destructive:
           'border-red-200 bg-red-50 text-red-700',
         outline:
-          'border-border text-foreground bg-white',
+          'border-border text-foreground bg-card',
         success:
           'border-primary-200 bg-primary-100 text-primary-800',
         warning:

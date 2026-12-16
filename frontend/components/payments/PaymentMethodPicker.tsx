@@ -97,7 +97,7 @@ export function PaymentMethodPicker({ bookingId, amount, open, onOpenChange, onD
 
   return (
     <Dialog open={open} onOpenChange={(o) => !busy && onOpenChange(o)}>
-      <DialogContent className="max-h-[90vh] max-w-md overflow-y-auto rounded-3xl bg-white">
+      <DialogContent className="max-h-[90vh] max-w-md overflow-y-auto rounded-3xl bg-card">
         <DialogHeader className="text-left">
           <DialogTitle className="font-display text-xl">How would you like to pay?</DialogTitle>
           <DialogDescription>

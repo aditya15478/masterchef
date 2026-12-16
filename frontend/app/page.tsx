@@ -124,7 +124,7 @@ const FOCUS =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
 
 const BTN_PRIMARY = `inline-flex items-center justify-center gap-2 rounded-full bg-primary-700 font-semibold text-white shadow-card-md transition-all hover:-translate-y-0.5 hover:bg-primary-800 hover:shadow-card-lg ${FOCUS}`
-const BTN_OUTLINE = `inline-flex items-center justify-center gap-2 rounded-full border border-primary-200 bg-white font-semibold text-primary-800 shadow-card transition-all hover:-translate-y-0.5 hover:bg-primary-50 hover:shadow-card-md ${FOCUS}`
+const BTN_OUTLINE = `inline-flex items-center justify-center gap-2 rounded-full border border-primary-200 bg-card font-semibold text-primary-800 shadow-card transition-all hover:-translate-y-0.5 hover:bg-primary-50 hover:shadow-card-md ${FOCUS}`
 
 // ─── Components ───────────────────────────────────────────────────────────────
 
@@ -138,8 +138,8 @@ function Navbar() {
   ]
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border bg-white/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-card/90 backdrop-blur-md">
+      <div className="page-container flex h-16 items-center justify-between">
         <Link href="/" className={`flex items-center gap-2 rounded-lg ${FOCUS}`}>
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-700 shadow-glow">
             <ChefHat className="h-5 w-5 text-white" aria-hidden="true" />
@@ -193,7 +193,7 @@ function Navbar() {
       </div>
 
       {mobileMenuOpen && (
-        <div className="animate-fade-in border-t border-border bg-white px-4 py-4 shadow-card-lg md:hidden">
+        <div className="animate-fade-in border-t border-border bg-card px-4 py-4 shadow-card-lg md:hidden">
           <nav className="flex flex-col gap-1 text-sm font-medium text-foreground">
             {[...links, { href: '/login', label: 'Log in' }].map(({ href, label }) => (
               <Link
@@ -249,7 +249,7 @@ function SectionHeader({
 function HeroVisual() {
   return (
     <div className="relative mx-auto w-full max-w-md lg:max-w-none" aria-hidden="true">
-      <div className="absolute inset-0 -z-10 translate-x-6 translate-y-6 rounded-[2.5rem] bg-primary-100" />
+      <div className="absolute inset-0 -z-10 translate-x-2 translate-y-2 rounded-[2.5rem] bg-primary-100 sm:translate-x-6 sm:translate-y-6" />
       <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-primary-600 via-primary-700 to-primary-900 p-8 shadow-card-xl sm:p-10">
         <div className="absolute -right-10 -top-10 h-48 w-48 rounded-full bg-white/10" />
         <div className="absolute -bottom-16 -left-10 h-56 w-56 rounded-full bg-primary-500/30" />
@@ -265,22 +265,22 @@ function HeroVisual() {
       </div>
 
       {/* Floating cards */}
-      <div className="absolute -left-3 top-10 flex animate-slide-up items-center gap-3 rounded-2xl bg-white p-3 pr-5 shadow-card-lg sm:-left-8">
-        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-100 text-primary-700">
+      <div className="absolute left-2 top-6 flex animate-slide-up items-center gap-3 rounded-2xl bg-card p-2.5 pr-4 shadow-card-lg sm:-left-8 sm:top-10 sm:p-3 sm:pr-5">
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-100 text-primary-700 sm:h-10 sm:w-10">
           <BadgeCheck className="h-5 w-5" />
         </span>
         <span>
-          <span className="block text-sm font-bold text-foreground">Verified chef</span>
-          <span className="block text-xs text-muted-foreground">Background checked</span>
+          <span className="block text-xs font-bold text-foreground sm:text-sm">Verified chef</span>
+          <span className="block text-[11px] text-muted-foreground sm:text-xs">Background checked</span>
         </span>
       </div>
-      <div className="absolute -right-2 bottom-10 flex items-center gap-3 rounded-2xl bg-white p-3 pr-5 shadow-card-lg sm:-right-6">
-        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-100 text-primary-700">
+      <div className="absolute bottom-6 right-2 flex items-center gap-3 rounded-2xl bg-card p-2.5 pr-4 shadow-card-lg sm:-right-6 sm:bottom-10 sm:p-3 sm:pr-5">
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-100 text-primary-700 sm:h-10 sm:w-10">
           <Star className="h-5 w-5 fill-current" />
         </span>
         <span>
-          <span className="block text-sm font-bold text-foreground">4.9 average</span>
-          <span className="block text-xs text-muted-foreground">2,400+ bookings</span>
+          <span className="block text-xs font-bold text-foreground sm:text-sm">4.9 average</span>
+          <span className="block text-[11px] text-muted-foreground sm:text-xs">2,400+ bookings</span>
         </span>
       </div>
     </div>
@@ -291,8 +291,8 @@ function HeroSection() {
   return (
     <section className="surface-hero relative overflow-hidden pb-16 pt-12 sm:pb-24 sm:pt-20">
       <div aria-hidden="true" className="bg-dots pointer-events-none absolute inset-0 opacity-40" />
-      <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="grid items-center gap-14 lg:grid-cols-[1.1fr_0.9fr]">
+      <div className="page-container relative">
+        <div className="grid items-center gap-12 lg:grid-cols-[1.15fr_0.85fr] xl:gap-16">
           <div>
             <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-primary-100 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-primary-800">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
@@ -304,17 +304,17 @@ function HeroSection() {
               <span className="gradient-text">cooked in your kitchen</span>
             </h1>
 
-            <p className="mb-9 max-w-xl text-lg leading-relaxed text-muted-foreground">
+            <p className="mb-9 max-w-2xl text-lg leading-relaxed text-muted-foreground">
               Book a verified chef who arrives at your home, cooks your custom menu, and leaves
               your kitchen spotless. From weeknight dinners to milestone celebrations.
             </p>
 
             <div className="flex flex-col gap-3 sm:flex-row">
-              <Link href="/register" className={`h-13 px-8 py-3.5 text-base ${BTN_PRIMARY}`}>
+              <Link href="/register" className={`min-h-[48px] px-8 py-3.5 text-base ${BTN_PRIMARY}`}>
                 Book a chef
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-              <Link href="/register?role=CHEF" className={`px-8 py-3.5 text-base ${BTN_OUTLINE}`}>
+              <Link href="/register?role=CHEF" className={`min-h-[48px] px-8 py-3.5 text-base ${BTN_OUTLINE}`}>
                 <ChefHat className="h-4 w-4 text-primary-700" aria-hidden="true" />
                 Join as a chef
               </Link>
@@ -340,7 +340,7 @@ function HeroSection() {
           {STATS.map(({ value, label }) => (
             <div
               key={label}
-              className="rounded-2xl border border-border bg-white px-5 py-5 text-center shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-lg"
+              className="rounded-2xl border border-border bg-card px-5 py-5 text-center shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-lg"
             >
               <p className="tabular-nums text-3xl font-extrabold tracking-tight text-primary-700">
                 {value}
@@ -356,8 +356,8 @@ function HeroSection() {
 
 function FeaturesSection() {
   return (
-    <section id="features" className="bg-white py-20 sm:py-24">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+    <section id="features" className="bg-background py-20 sm:py-24">
+      <div className="page-container">
         <SectionHeader
           eyebrow="Why ChefOnDemand"
           title="Every detail handled, every time"
@@ -368,7 +368,7 @@ function FeaturesSection() {
           {FEATURES.map(({ icon: Icon, title, description }) => (
             <div
               key={title}
-              className="group rounded-3xl border border-border bg-white p-6 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-lg"
+              className="group rounded-3xl border border-border bg-card p-6 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-lg"
             >
               <span className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-full bg-primary-100 text-primary-700 transition-colors group-hover:bg-primary-700 group-hover:text-white">
                 <Icon className="h-5 w-5" aria-hidden="true" />
@@ -386,7 +386,7 @@ function FeaturesSection() {
 function CuisinesSection() {
   return (
     <section className="surface-mint py-20 sm:py-24">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="page-container">
         <SectionHeader
           eyebrow="Cuisines"
           title="Whatever you are craving"
@@ -397,7 +397,7 @@ function CuisinesSection() {
           {CUISINES.map((cuisine) => (
             <span
               key={cuisine}
-              className="inline-flex items-center gap-2 rounded-full border border-primary-200 bg-white px-5 py-2.5 text-sm font-semibold text-primary-800 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-md"
+              className="inline-flex items-center gap-2 rounded-full border border-primary-200 bg-card px-5 py-2.5 text-sm font-semibold text-primary-800 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-md"
             >
               <Flame className="h-3.5 w-3.5 text-primary-600" aria-hidden="true" />
               {cuisine}
@@ -411,8 +411,8 @@ function CuisinesSection() {
 
 function HowItWorksSection() {
   return (
-    <section id="how-it-works" className="bg-white py-20 sm:py-24">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+    <section id="how-it-works" className="bg-background py-20 sm:py-24">
+      <div className="page-container">
         <SectionHeader
           eyebrow="How it works"
           title="A chef at your table in three steps"
@@ -439,8 +439,8 @@ function HowItWorksSection() {
 
 function ChefsSection() {
   return (
-    <section className="bg-white pb-20 sm:pb-24">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+    <section className="bg-background pb-20 sm:pb-24">
+      <div className="page-container">
         <div className="mb-12 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-xl">
             <p className="eyebrow mb-3">Chef highlights</p>
@@ -461,7 +461,7 @@ function ChefsSection() {
           {CHEF_HIGHLIGHTS.map(({ name, specialty, city, rating }) => (
             <div
               key={name}
-              className="overflow-hidden rounded-3xl border border-border bg-white shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-lg"
+              className="overflow-hidden rounded-3xl border border-border bg-card shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-lg"
             >
               <div className="flex h-32 items-center justify-center bg-gradient-to-br from-primary-100 to-primary-50">
                 <span className="flex h-16 w-16 items-center justify-center rounded-full bg-primary-700 text-white shadow-glow">
@@ -493,14 +493,14 @@ function ChefsSection() {
 function TestimonialsSection() {
   return (
     <section className="surface-mint py-20 sm:py-24">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="page-container">
         <SectionHeader eyebrow="Guest stories" title="What our guests say" center />
 
         <div className="grid gap-6 md:grid-cols-3">
           {TESTIMONIALS.map(({ name, location, rating, text }) => (
             <figure
               key={name}
-              className="flex flex-col rounded-3xl border border-border bg-white p-7 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-lg"
+              className="flex flex-col rounded-3xl border border-border bg-card p-7 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-lg"
             >
               <div className="mb-4 flex gap-0.5" aria-label={`${rating} out of 5 stars`}>
                 {Array.from({ length: rating }).map((_, i) => (
@@ -534,8 +534,8 @@ function TestimonialsSection() {
 
 function ChefCTASection() {
   return (
-    <section className="bg-white py-20 sm:py-24">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+    <section className="bg-background py-20 sm:py-24">
+      <div className="page-container">
         <div className="overflow-hidden rounded-3xl border border-primary-100 bg-muted shadow-card-md">
           <div className="grid lg:grid-cols-2">
             <div className="p-7 sm:p-10 lg:p-14">
@@ -607,7 +607,7 @@ function ChefCTASection() {
 function FinalCTASection() {
   return (
     <section className="bg-primary-700 py-16 text-white sm:py-20">
-      <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 px-4 text-center sm:px-6">
+      <div className="page-container flex flex-col items-center gap-6 text-center">
         <h2 className="max-w-2xl text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
           Ready to book your first chef?
         </h2>
@@ -616,7 +616,7 @@ function FinalCTASection() {
         </p>
         <Link
           href="/register"
-          className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-8 text-base font-semibold text-primary-800 shadow-card-lg transition-all hover:-translate-y-0.5 hover:bg-primary-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-700"
+          className="inline-flex h-12 items-center gap-2 rounded-full bg-card px-8 text-base font-semibold text-primary-800 shadow-card-lg transition-all hover:-translate-y-0.5 hover:bg-primary-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-700"
         >
           Get started — it&apos;s free
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -632,8 +632,8 @@ function Footer() {
   const socialCls = `flex h-9 w-9 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700 ${FOCUS}`
 
   return (
-    <footer className="border-t border-border bg-white">
-      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+    <footer className="border-t border-border bg-card">
+      <div className="page-container py-14">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <div className="mb-4 flex items-center gap-2">

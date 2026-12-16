@@ -3,47 +3,47 @@
 @tailwind utilities;
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   ChefOnDemand — "Fresh" design system (white + green, light only)
-   The previous UI is preserved in ../frontend_backup_original_ui
+   ChefOnDemand — "Calm Sage" design system (soft eye-friendly off-white + green)
+   Backup of previous UI is preserved in ../16 dec design backup
    ═══════════════════════════════════════════════════════════════════════════ */
 @layer base {
   :root {
-    --background: 0 0% 100%;              /* pure white canvas */
-    --foreground: 150 30% 9%;             /* deep green-black text */
+    --background: 142 20% 94%;            /* soft restful sage-mist canvas */
+    --foreground: 150 24% 14%;            /* deep forest charcoal text (softer than black) */
 
-    --card: 0 0% 100%;
-    --card-foreground: 150 30% 9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 150 30% 9%;
+    --card: 140 24% 97.5%;                /* warm alabaster-mint card surface */
+    --card-foreground: 150 24% 14%;
+    --popover: 140 24% 97.5%;
+    --popover-foreground: 150 24% 14%;
 
-    --primary: 142 72% 29%;               /* #15803d green-700 — AA on white */
+    --primary: 142 72% 28%;               /* #147d3b green-700 — calm & accessible */
     --primary-foreground: 0 0% 100%;
-    --secondary: 138 76% 97%;             /* #f0fdf4 green-50 tint */
+    --secondary: 140 35% 92%;             /* soft sage-green tint */
     --secondary-foreground: 142 64% 20%;
 
-    --muted: 140 30% 96%;                 /* soft mint wash */
-    --muted-foreground: 150 10% 38%;
-    --accent: 141 79% 93%;                /* #dcfce7 */
+    --muted: 142 20% 89.5%;               /* calm sage wash */
+    --muted-foreground: 150 12% 36%;
+    --accent: 141 48% 88%;                /* soft mint highlight */
     --accent-foreground: 142 64% 20%;
 
-    --destructive: 0 72% 51%;
+    --destructive: 0 70% 48%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 140 22% 89%;
-    --input: 140 22% 85%;
-    --ring: 142 72% 29%;
+    --border: 142 18% 83%;
+    --input: 142 18% 79%;
+    --ring: 142 72% 28%;
     --radius: 0.875rem;
 
-    --brand-ground: 0 0% 100%;
-    --brand-surface: 140 30% 96%;
-    --brand-muted: 141 40% 92%;
-    --brand-border: 140 22% 89%;
+    --brand-ground: 142 20% 94%;
+    --brand-surface: 142 20% 89.5%;
+    --brand-muted: 141 28% 86%;
+    --brand-border: 142 18% 83%;
 
-    --success: 142 72% 29%;
+    --success: 142 72% 28%;
     --success-foreground: 0 0% 100%;
-    --warning: 32 95% 44%;
+    --warning: 32 95% 42%;
     --warning-foreground: 0 0% 100%;
-    --info: 199 89% 40%;
+    --info: 199 89% 38%;
     --info-foreground: 0 0% 100%;
   }
 }
@@ -104,15 +104,15 @@
   }
 
   /* Reusable surfaces */
-  .surface-mint { background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%); }
+  .surface-mint { background: linear-gradient(180deg, #e4efe8 0%, #ebf1ed 100%); }
   .surface-hero {
     background:
-      radial-gradient(1200px 500px at 85% -10%, #dcfce7 0%, transparent 60%),
-      radial-gradient(800px 400px at -10% 10%, #f0fdf4 0%, transparent 60%),
-      #fff;
+      radial-gradient(1200px 500px at 85% -10%, #d1ebd8 0%, transparent 60%),
+      radial-gradient(800px 400px at -10% 10%, #dfefe4 0%, transparent 60%),
+      #f4f8f5;
   }
   .bg-dots {
-    background-image: radial-gradient(hsl(142 40% 80% / 0.55) 1px, transparent 1px);
+    background-image: radial-gradient(hsl(142 28% 72% / 0.48) 1px, transparent 1px);
     background-size: 22px 22px;
   }
   .ring-soft { box-shadow: 0 0 0 4px hsl(142 72% 29% / 0.12); }
@@ -134,7 +134,7 @@
   @keyframes skeleton-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
   /* Page container used by the new shell */
-  .page-container { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+  .page-container { @apply w-full px-4 sm:px-6 lg:px-10 xl:px-12; }
   .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.14em] text-primary; }
 }
 

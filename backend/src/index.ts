@@ -63,16 +63,16 @@ async function bootstrap(): Promise<void> {
   // -------------------------------------------------------------------------
   // 2. Verify Redis connection
   // -------------------------------------------------------------------------
-  try {
-    logger.info('[Bootstrap] Verifying Redis connection…');
-    await redis.ping();
-    logger.info('[Bootstrap] Redis connected successfully.');
-  } catch (err) {
-    if (config.NODE_ENV === 'production') {
-      logger.error('[Bootstrap] Redis connection failed:', err);
+  if (!redis) {
+    logger.info('[Bootstrap] Redis disabled (REDIS_ENABLED=false) — using in-memory store.');
+  } else {
+    try {
+      logger.info('[Bootstrap] Verifying Redis connection…');
+      await redis.ping();
+      logger.info('[Bootstrap] Redis connected successfully.');
+    } catch (err) {
+      logger.error('[Bootstrap] Redis connection failed (REDIS_ENABLED=true):', err);
       process.exit(1);
-    } else {
-      logger.warn('[Bootstrap] Redis unavailable — running without cache (dev mode). Some features (password reset, caching) will not work.');
     }
   }
 
@@ -117,8 +117,8 @@ async function bootstrap(): Promise<void> {
 
   logger.info('='.repeat(60));
   logger.info(`[Bootstrap] Server listening on port ${PORT}`);
-  logger.info(`[Bootstrap] API base URL : http://localhost:${PORT}/api`);
-  logger.info(`[Bootstrap] Health check : http://localhost:${PORT}/api/health`);
+  logger.info(`[Bootstrap] API base path : /api (port ${PORT})`);
+  logger.info(`[Bootstrap] Health check  : /api/health`);
   logger.info('='.repeat(60));
 
   // -------------------------------------------------------------------------
@@ -156,7 +156,7 @@ async function bootstrap(): Promise<void> {
 
     try {
       logger.info('[Shutdown] Quitting Redis…');
-      await redis.quit();
+      if (redis) await redis.quit();
       logger.info('[Shutdown] Redis disconnected.');
     } catch (err) {
       logger.error('[Shutdown] Error quitting Redis:', err);

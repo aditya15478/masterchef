@@ -186,7 +186,7 @@ export default function BookingDetailPage() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-4xl space-y-6">
+      <div className="w-full space-y-6">
         {/* Back nav */}
         <button
           type="button"
@@ -217,7 +217,7 @@ export default function BookingDetailPage() {
           <div className="space-y-6 lg:col-span-2">
             {/* Request info */}
             {booking.request && (
-              <Card className="rounded-2xl border-border bg-white shadow-card">
+              <Card className="rounded-2xl border-border bg-card shadow-card">
                 <CardHeader>
                   <CardTitle>Request Details</CardTitle>
                 </CardHeader>
@@ -278,7 +278,7 @@ export default function BookingDetailPage() {
             )}
 
             {/* Timeline */}
-            <Card className="rounded-2xl border-border bg-white shadow-card">
+            <Card className="rounded-2xl border-border bg-card shadow-card">
               <CardHeader>
                 <CardTitle>Status Timeline</CardTitle>
               </CardHeader>
@@ -289,7 +289,7 @@ export default function BookingDetailPage() {
 
             {/* Review */}
             {review && (
-              <Card className="rounded-2xl border-border bg-white shadow-card">
+              <Card className="rounded-2xl border-border bg-card shadow-card">
                 <CardHeader>
                   <CardTitle>Review</CardTitle>
                 </CardHeader>
@@ -314,7 +314,7 @@ export default function BookingDetailPage() {
           <div className="space-y-6">
             {/* Other party info */}
             {otherParty && (
-              <Card className="rounded-2xl border-border bg-white shadow-card">
+              <Card className="rounded-2xl border-border bg-card shadow-card">
                 <CardHeader>
                   <CardTitle>
                     {activeRole === Role.USER ? 'Your Chef' : 'Customer'}
@@ -339,7 +339,7 @@ export default function BookingDetailPage() {
             )}
 
             {/* Payment */}
-            <Card className="rounded-2xl border-border bg-white shadow-card">
+            <Card className="rounded-2xl border-border bg-card shadow-card">
               <CardHeader>
                 <CardTitle>Payment</CardTitle>
               </CardHeader>
@@ -422,7 +422,7 @@ export default function BookingDetailPage() {
                     </div>
                   )}
                   {booking.cancellationReason && (
-                    <p className="rounded-xl bg-white p-3 text-muted-foreground">&ldquo;{booking.cancellationReason}&rdquo;</p>
+                    <p className="rounded-xl bg-card p-3 text-muted-foreground">&ldquo;{booking.cancellationReason}&rdquo;</p>
                   )}
                 </CardContent>
               </Card>
@@ -430,7 +430,7 @@ export default function BookingDetailPage() {
 
             {/* Actions */}
             {actions.length > 0 && (
-              <Card className="rounded-2xl border-border bg-white shadow-card">
+              <Card className="rounded-2xl border-border bg-card shadow-card">
                 <CardHeader>
                   <CardTitle>Actions</CardTitle>
                 </CardHeader>

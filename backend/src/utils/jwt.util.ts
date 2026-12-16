@@ -67,6 +67,10 @@ export function generateTokenPair(
 // Cookie management
 // ---------------------------------------------------------------------------
 
+function cookieSameSite(): 'strict' | 'lax' | 'none' {
+  return config.COOKIE_SAMESITE ?? (config.NODE_ENV === 'production' ? 'none' : 'strict');
+}
+
 /**
  * Set the access and refresh tokens as HTTP-only, Secure, SameSite=Strict
  * cookies on the response.
@@ -90,16 +94,16 @@ export function setTokenCookies(
 
   res.cookie(COOKIE_NAMES.ACCESS_TOKEN, accessToken, {
     httpOnly: true,
-    secure: isProduction,
-    sameSite: 'strict',
+    secure: isProduction || cookieSameSite() === 'none',
+    sameSite: cookieSameSite(),
     maxAge: accessMaxAgeMs,
     path: '/',
   });
 
   res.cookie(COOKIE_NAMES.REFRESH_TOKEN, refreshToken, {
     httpOnly: true,
-    secure: isProduction,
-    sameSite: 'strict',
+    secure: isProduction || cookieSameSite() === 'none',
+    sameSite: cookieSameSite(),
     maxAge: refreshMaxAgeMs,
     // Scope the refresh cookie to the refresh endpoint only to limit exposure
     path: '/api/v1/auth/refresh-token',
@@ -117,8 +121,8 @@ export function clearTokenCookies(res: Response): void {
 
   const cookieOptions = {
     httpOnly: true,
-    secure: isProduction,
-    sameSite: 'strict' as const,
+    secure: isProduction || cookieSameSite() === 'none',
+    sameSite: cookieSameSite(),
   };
 
   res.clearCookie(COOKIE_NAMES.ACCESS_TOKEN, {

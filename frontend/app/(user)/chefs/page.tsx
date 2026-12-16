@@ -125,7 +125,7 @@ function ChefGridCard({ chef, onPostRequest }: ChefGridCardProps) {
               {getInitials(name)}
             </AvatarFallback>
           </Avatar>
-          <span className="mb-1 rounded-full bg-white px-2.5 py-1 shadow-sm ring-1 ring-border">
+          <span className="mb-1 rounded-full bg-card px-2.5 py-1 shadow-sm ring-1 ring-border">
             <AvailabilityDot status={chef.availabilityStatus} />
           </span>
         </div>
@@ -326,7 +326,7 @@ export default function ChefsPage() {
               placeholder="Search by name or specialty…"
               value={searchInput}
               onChange={handleSearchChange}
-              className="bg-white pl-10"
+              className="bg-card pl-10"
               aria-label="Search chefs"
             />
           </div>
@@ -346,7 +346,7 @@ export default function ChefsPage() {
                     'rounded-full px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     availability === btn.value
                       ? 'bg-primary text-primary-foreground shadow-card'
-                      : 'bg-white text-muted-foreground ring-1 ring-border hover:bg-primary-50 hover:text-primary-800',
+                      : 'bg-card text-muted-foreground ring-1 ring-border hover:bg-primary-50 hover:text-primary-800',
                   )}
                 >
                   {btn.label}
@@ -395,7 +395,7 @@ export default function ChefsPage() {
           />
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
               {chefs.map((chef) => (
                 <ChefGridCard
                   key={chef.id}

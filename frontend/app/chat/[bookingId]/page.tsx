@@ -175,8 +175,8 @@ export default function ChatRoomPage() {
   }
 
   return (
-    <DashboardLayout className="p-0">
-      <div className="mx-auto flex h-[calc(100svh-9rem)] min-h-[420px] max-w-4xl flex-col overflow-hidden rounded-3xl border border-border bg-white shadow-card-md">
+    <DashboardLayout className="pt-20 pb-24 md:pt-24 md:pb-8">
+      <div className="flex h-[calc(100svh-11.5rem)] min-h-[420px] w-full flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-card-md md:h-[calc(100svh-8.5rem)]">
         {/* Header */}
         <div className="flex shrink-0 items-center gap-3 border-b border-border bg-primary-50/60 px-4 py-3">
           <button
@@ -209,7 +209,7 @@ export default function ChatRoomPage() {
         {/* Messages */}
         <div
           ref={scrollRef}
-          className="flex-1 overflow-y-auto bg-white px-4 py-5 space-y-3 bg-dots"
+          className="flex-1 overflow-y-auto bg-background px-4 py-5 space-y-3 bg-dots"
           aria-label="Chat messages"
           aria-live="polite"
           aria-relevant="additions"
@@ -232,7 +232,7 @@ export default function ChatRoomPage() {
         </div>
 
         {/* Input bar */}
-        <div className="shrink-0 border-t border-border bg-white px-4 py-3">
+        <div className="shrink-0 border-t border-border bg-card px-4 py-3">
           <form
             onSubmit={(e) => { e.preventDefault(); sendMessage() }}
             className="flex items-center gap-2"

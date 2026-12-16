@@ -291,7 +291,7 @@ function StepProgress({ current }: { current: number }) {
                     ? 'bg-primary text-white shadow-card'
                     : s.num === current
                     ? 'bg-primary text-white shadow-glow ring-4 ring-primary-100'
-                    : 'border-2 border-border bg-white text-muted-foreground',
+                    : 'border-2 border-border bg-card text-muted-foreground',
                 )}
               >
                 {s.num < current ? <Check className="h-4 w-4" aria-hidden="true" /> : s.num}
@@ -330,7 +330,7 @@ function SelectedCheck() {
 }
 
 const TILE_BASE =
-  'relative rounded-2xl border bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-primary-300 hover:shadow-card-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+  'relative rounded-2xl border bg-card transition-all duration-200 hover:-translate-y-0.5 hover:border-primary-300 hover:shadow-card-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 const TILE_ON = 'border-primary bg-primary-50 shadow-card-md ring-2 ring-primary'
 const TILE_OFF = 'border-border'
 
@@ -391,7 +391,7 @@ function StepPeople({
         <h2 className="font-display text-xl font-bold text-foreground sm:text-2xl">How many people?</h2>
         <p className="mt-1 text-sm text-muted-foreground">The chef will prepare enough food for everyone.</p>
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
         {PEOPLE_OPTIONS.map((p) => (
           <button
             key={p.id}
@@ -399,7 +399,7 @@ function StepPeople({
             aria-pressed={state.peopleCount === p.id}
             className={cn(
               TILE_BASE,
-              'flex flex-col gap-2 p-5 text-left',
+              'flex flex-col gap-2 p-4 text-left sm:p-5',
               state.peopleCount === p.id ? TILE_ON : TILE_OFF,
             )}
           >
@@ -498,7 +498,7 @@ function StepCuisineAndDish({ state, set }: { state: WizardState; set: (p: Parti
                         'inline-flex items-center gap-1 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                         state.selectedDishes.includes(dish)
                           ? 'border-primary bg-primary text-white shadow-card'
-                          : 'border-border bg-white text-foreground hover:border-primary-300 hover:bg-primary-50',
+                          : 'border-border bg-card text-foreground hover:border-primary-300 hover:bg-primary-50',
                       )}
                     >
                       {state.selectedDishes.includes(dish) && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -628,7 +628,7 @@ function StepTime({
           <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             Select Arrival Time *
           </p>
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-5">
             {filteredSlots().map((slot) => (
               <button
                 key={slot}
@@ -638,7 +638,7 @@ function StepTime({
                   'flex items-center justify-center gap-1 rounded-xl border py-3 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   state.timeSlot === slot
                     ? 'border-primary bg-primary text-white shadow-card'
-                    : 'border-border bg-white text-foreground hover:border-primary-300 hover:bg-primary-50',
+                    : 'border-border bg-card text-foreground hover:border-primary-300 hover:bg-primary-50',
                 )}
               >
                 <Clock className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
@@ -697,7 +697,7 @@ function StepReview({
       </div>
 
       {/* Special instructions */}
-      <div className="rounded-2xl border border-border bg-white p-4 shadow-card">
+      <div className="rounded-2xl border border-border bg-card p-4 shadow-card">
         <label className="text-sm font-semibold text-foreground">
           Any special instructions?{' '}
           <span className="font-normal text-muted-foreground text-xs">(optional)</span>
@@ -712,7 +712,7 @@ function StepReview({
       </div>
 
       {/* Booking summary — collapsed */}
-      <div className="rounded-2xl border border-border bg-white overflow-hidden shadow-card">
+      <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-card">
         {/* Always visible row */}
         <div className="flex items-center justify-between gap-3 p-4">
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
@@ -955,7 +955,7 @@ export default function BookChefPage() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-6xl">
+      <div className="w-full">
         {/* Header */}
         <div className="mb-6">
           <p className="eyebrow">Step {step} of {STEPS.length}</p>

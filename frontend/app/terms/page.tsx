@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function TermsOfServicePage() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-primary-50 to-white"><div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
+    <div className="min-h-screen bg-gradient-to-b from-primary-50/70 to-background"><div className="page-container py-12 sm:py-16">
       <Link
         href="/"
         className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary-700 transition-colors"
@@ -21,7 +21,7 @@ export default function TermsOfServicePage() {
       <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-foreground">Terms of Service</h1>
       <p className="mt-2 text-sm text-muted-foreground">Last updated: {new Date().getFullYear()}</p>
 
-      <div className="mt-8 space-y-5 rounded-3xl border border-border bg-white p-6 text-[15px] leading-relaxed text-foreground shadow-card sm:p-8">
+      <div className="mt-8 space-y-5 rounded-3xl border border-border bg-card p-6 text-[15px] leading-relaxed text-foreground shadow-card sm:p-8">
         <p>
           By creating an account or booking a chef through ChefOnDemand, you agree to use the
           platform lawfully and in good faith. This page summarizes our terms while the full

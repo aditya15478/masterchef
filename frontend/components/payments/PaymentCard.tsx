@@ -42,7 +42,7 @@ export function PaymentCard({ payment, perspective, className }: PaymentCardProp
   const relevantAmount = perspective === 'CHEF' ? payment.chefAmount : payment.amount
 
   return (
-    <Card className={cn('rounded-2xl border-border bg-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card-md', className)}>
+    <Card className={cn('rounded-2xl border-border bg-card shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card-md', className)}>
       <CardContent className="p-5">
         <div className="flex items-start justify-between gap-4">
           {/* Left: icon + id */}

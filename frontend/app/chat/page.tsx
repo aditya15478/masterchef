@@ -96,7 +96,7 @@ export default function ChatListPage() {
             description="Conversations appear once your booking is confirmed."
           />
         ) : (
-          <div className="grid overflow-hidden rounded-3xl border border-border bg-white shadow-card-md lg:grid-cols-[22rem_1fr]">
+          <div className="grid overflow-hidden rounded-3xl border border-border bg-card shadow-card-md lg:grid-cols-[22rem_1fr]">
           <ul className="divide-y divide-border lg:border-r lg:border-border">
             {conversations.map((conv) => (
               <li key={conv.bookingId}>

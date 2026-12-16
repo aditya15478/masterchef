@@ -86,7 +86,7 @@ function BookingCalendar({ acceptedBookings }: { acceptedBookings: Booking[] }) 
   while (cells.length % 7 !== 0) cells.push(null)
 
   return (
-    <div className="rounded-3xl border border-border bg-white p-5 shadow-card select-none">
+    <div className="rounded-3xl border border-border bg-card p-5 shadow-card select-none">
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <button
@@ -300,7 +300,7 @@ export default function BookingsPage() {
                 'whitespace-nowrap rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shrink-0',
                 activeTab === tab.value
                   ? 'border-primary bg-primary text-white shadow-card'
-                  : 'border-border bg-white text-muted-foreground hover:border-primary/40 hover:bg-primary-50 hover:text-primary',
+                  : 'border-border bg-card text-muted-foreground hover:border-primary/40 hover:bg-primary-50 hover:text-primary',
               )}
             >
               {tab.label}
@@ -321,7 +321,7 @@ export default function BookingsPage() {
           />
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
               {bookings.map((b) => (
                 <BookingCard
                   key={b.id}

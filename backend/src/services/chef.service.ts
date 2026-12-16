@@ -4,6 +4,7 @@ import { userRepository } from '@repositories/user.repository';
 import { AppError } from '@middleware/error.middleware';
 import { PaginationParams, PaginatedResult } from '@app-types/index';
 import { ERROR_MESSAGES } from '@constants/index';
+import { config } from '@config/env';
 import { logger } from '@config/logger';
 import { sendEmail } from '@utils/email.util';
 
@@ -328,7 +329,7 @@ export class ChefService {
     profile: ChefProfile & { user: { email: string; name: string } },
   ): Promise<void> {
     try {
-      const appUrl = process.env['APP_URL'] ?? 'https://chefondemand.com';
+      const appUrl = config.APP_URL;
       const appName = 'ChefOnDemand';
       const html = `<!DOCTYPE html>
 <html lang="en">
@@ -361,7 +362,7 @@ export class ChefService {
     reason: string,
   ): Promise<void> {
     try {
-      const supportEmail = process.env['SUPPORT_EMAIL'] ?? 'support@chefondemand.com';
+      const supportEmail = config.SUPPORT_EMAIL;
       const appName = 'ChefOnDemand';
       const html = `<!DOCTYPE html>
 <html lang="en">

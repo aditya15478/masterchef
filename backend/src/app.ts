@@ -5,6 +5,7 @@ import compression from 'compression';
 import cookieParser from 'cookie-parser';
 
 import { config } from '@config/env';
+import { isOriginAllowed } from '@config/cors';
 import { logger } from '@config/logger';
 import { httpLogger } from '@middleware/logger.middleware';
 import { errorHandler, notFoundHandler } from '@middleware/error.middleware';
@@ -44,7 +45,7 @@ export function createApp(): Application {
     cors({
       origin: (origin, callback) => {
         // Allow non-browser clients (curl, Postman) and configured origins
-        if (!origin || config.ALLOWED_ORIGINS.includes(origin)) {
+        if (!origin || isOriginAllowed(origin)) {
           return callback(null, true);
         }
         logger.warn('[CORS] Rejected origin', { origin });

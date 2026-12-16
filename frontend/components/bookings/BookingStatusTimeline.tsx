@@ -103,7 +103,7 @@ export function BookingStatusTimeline({
                   'relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-200',
                   isPast   && 'border-primary bg-primary text-white',
                   isCurrent && 'border-primary bg-primary-50 text-primary ring-4 ring-primary-100',
-                  !isPast && !isCurrent && 'border-primary-100 bg-white text-muted-foreground',
+                  !isPast && !isCurrent && 'border-primary-100 bg-card text-muted-foreground',
                 )}
                 aria-hidden="true"
               >

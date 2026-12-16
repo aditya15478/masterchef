@@ -15,7 +15,7 @@ interface DashboardLayoutProps {
  */
 export function DashboardLayout({ children, className }: DashboardLayoutProps) {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-background">
       <Navbar />
       <main
         className={cn(

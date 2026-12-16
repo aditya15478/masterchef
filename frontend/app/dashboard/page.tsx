@@ -181,10 +181,10 @@ function CuisineCard({ cuisine }: { cuisine: typeof CUISINES[0] }) {
   return (
     <Link
       href={`/book-chef?cuisine=${encodeURIComponent(cuisine.id)}`}
-      className="group overflow-hidden rounded-2xl border border-border bg-white shadow-card hover:shadow-card-lg transition-all duration-200 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group overflow-hidden rounded-2xl border border-border bg-card shadow-card hover:shadow-card-lg transition-all duration-200 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {/* Food image */}
-      <div className="relative h-28 overflow-hidden bg-muted">
+      <div className="relative h-28 sm:h-32 xl:h-36 overflow-hidden bg-muted">
         <img
           src={cuisine.image}
           alt={cuisine.label}
@@ -251,7 +251,7 @@ function UserDashboard({ userName }: { userName: string }) {
                 <br className="hidden sm:block" />
                 <span className="gradient-text">craving today?</span>
               </h2>
-              <p className="text-sm sm:text-base text-muted-foreground max-w-sm">
+              <p className="text-sm sm:text-base text-muted-foreground max-w-xl">
                 Get a verified chef to cook fresh, healthy meals right at your home.
               </p>
               <div className="flex items-center gap-4 mt-1 flex-wrap">
@@ -308,7 +308,7 @@ function UserDashboard({ userName }: { userName: string }) {
             All cuisines <ArrowRight className="h-3 w-3" />
           </Link>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 lg:gap-5">
           {CUISINES.map((c) => (
             <CuisineCard key={c.id} cuisine={c} />
           ))}
@@ -439,7 +439,7 @@ function ChefDashboard() {
           'flex items-center gap-4 rounded-2xl border px-5 py-4',
           acceptedBookings.length > 0
             ? 'border-primary-200 bg-primary-50'
-            : 'border-border bg-white shadow-card',
+            : 'border-border bg-card shadow-card',
         )}
       >
         <div
@@ -483,9 +483,9 @@ function ChefDashboard() {
           </div>
 
           {bookingsQuery.isLoading ? (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
               {[0, 1].map((i) => (
-                <div key={i} className="rounded-2xl border border-border bg-white shadow-card p-3.5 flex items-center gap-3">
+                <div key={i} className="rounded-2xl border border-border bg-card shadow-card p-3.5 flex items-center gap-3">
                   <Skeleton className="h-9 w-9 rounded-xl shrink-0" />
                   <div className="flex-1 flex flex-col gap-1.5"><Skeleton className="h-4 w-40" /><Skeleton className="h-3 w-28" /></div>
                   <Skeleton className="h-8 w-20 shrink-0" />
@@ -497,7 +497,7 @@ function ChefDashboard() {
               <p className="text-sm text-muted-foreground">No accepted requests yet.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
               {acceptedBookings.filter((b) => b.request).map((b) => (
                 <RequestCard
                   key={b.id}
@@ -529,9 +529,9 @@ function ChefDashboard() {
           </div>
 
           {bookingsQuery.isLoading ? (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
               {[0, 1].map((i) => (
-                <div key={i} className="rounded-2xl border border-border bg-white shadow-card p-3.5 flex items-center gap-3">
+                <div key={i} className="rounded-2xl border border-border bg-card shadow-card p-3.5 flex items-center gap-3">
                   <Skeleton className="h-9 w-9 rounded-xl shrink-0" />
                   <div className="flex-1 flex flex-col gap-1.5"><Skeleton className="h-4 w-40" /><Skeleton className="h-3 w-28" /></div>
                   <Skeleton className="h-8 w-20 shrink-0" />
@@ -543,7 +543,7 @@ function ChefDashboard() {
               <p className="text-sm text-muted-foreground">No new booking requests right now.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
               {newOffers.filter((b) => b.request).map((b) => (
                 <RequestCard
                   key={b.id}
@@ -573,9 +573,9 @@ function ChefDashboard() {
 
       {/* Feed grid */}
       {feedQuery.isLoading ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="rounded-2xl border border-border bg-white shadow-card p-4 flex flex-col gap-3">
+            <div key={i} className="rounded-2xl border border-border bg-card shadow-card p-4 flex flex-col gap-3">
               <div className="flex justify-between"><Skeleton className="h-6 w-24 rounded-full" /><Skeleton className="h-4 w-12" /></div>
               <Skeleton className="h-5 w-3/4" />
               <div className="flex gap-2"><Skeleton className="h-5 w-20 rounded-lg" /><Skeleton className="h-5 w-28 rounded-lg" /></div>
@@ -592,7 +592,7 @@ function ChefDashboard() {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {openFeed.map((r) => (
             <RequestCard
               key={r.id}
@@ -748,7 +748,7 @@ export default function DashboardPage() {
                 Super Admin Mode — viewing as <span className="uppercase">{role}</span>
               </span>
             </div>
-            <div className="flex items-center gap-1 rounded-full border border-primary/20 bg-white p-1">
+            <div className="flex items-center gap-1 rounded-full border border-primary/20 bg-card p-1">
               {(['ADMIN', 'USER', 'CHEF'] as UserRole[]).map((view) => (
                 <button
                   key={view}

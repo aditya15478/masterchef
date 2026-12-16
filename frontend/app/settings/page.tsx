@@ -182,7 +182,7 @@ export default function SettingsPage() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-3xl space-y-6">
+      <div className="w-full space-y-6">
         {/* Header */}
         <div>
           <p className="eyebrow">Preferences</p>
@@ -204,7 +204,7 @@ export default function SettingsPage() {
                 'flex items-center gap-1.5 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shrink-0',
                 activeTab === id
                   ? 'border-primary bg-primary text-white shadow-card'
-                  : 'border-border bg-white text-muted-foreground hover:border-primary/40 hover:bg-primary-50 hover:text-primary',
+                  : 'border-border bg-card text-muted-foreground hover:border-primary/40 hover:bg-primary-50 hover:text-primary',
                 id === 'danger' && activeTab === 'danger' && 'border-red-500 bg-red-600 text-white',
                 id === 'danger' && activeTab !== 'danger' && 'hover:border-red-300 hover:bg-red-50 hover:text-red-600',
               )}
@@ -217,7 +217,7 @@ export default function SettingsPage() {
 
         {/* Account tab */}
         {activeTab === 'account' && (
-          <Card className="rounded-2xl border-border bg-white shadow-card" role="tabpanel">
+          <Card className="rounded-2xl border-border bg-card shadow-card" role="tabpanel">
             <CardHeader>
               <CardTitle className="font-display">Account Details</CardTitle>
               <CardDescription>Update your email address and phone number.</CardDescription>
@@ -262,7 +262,7 @@ export default function SettingsPage() {
 
         {/* Security tab */}
         {activeTab === 'security' && (
-          <Card className="rounded-2xl border-border bg-white shadow-card" role="tabpanel">
+          <Card className="rounded-2xl border-border bg-card shadow-card" role="tabpanel">
             <CardHeader>
               <CardTitle className="font-display">Change Password</CardTitle>
               <CardDescription>
@@ -357,7 +357,7 @@ export default function SettingsPage() {
 
         {/* Notifications tab */}
         {activeTab === 'notifications' && (
-          <Card className="rounded-2xl border-border bg-white shadow-card" role="tabpanel">
+          <Card className="rounded-2xl border-border bg-card shadow-card" role="tabpanel">
             <CardHeader>
               <CardTitle className="font-display">Notification Preferences</CardTitle>
               <CardDescription>
@@ -407,7 +407,7 @@ export default function SettingsPage() {
 
         {/* Danger Zone tab */}
         {activeTab === 'danger' && (
-          <Card className="rounded-2xl border-red-200 bg-white shadow-card" role="tabpanel">
+          <Card className="rounded-2xl border-red-200 bg-card shadow-card" role="tabpanel">
             <CardHeader>
               <div className="flex items-center gap-2">
                 <AlertTriangle className="h-5 w-5 text-red-600" aria-hidden="true" />

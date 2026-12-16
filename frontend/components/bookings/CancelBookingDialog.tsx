@@ -111,7 +111,7 @@ export function CancelBookingDialog({
 
   return (
     <Dialog open={open} onOpenChange={(v) => !submitting && onOpenChange(v)}>
-      <DialogContent className="max-h-[90vh] max-w-md overflow-y-auto rounded-3xl border-border bg-white p-0 shadow-card-xl">
+      <DialogContent className="max-h-[90vh] max-w-md overflow-y-auto rounded-3xl border-border bg-card p-0 shadow-card-xl">
         <DialogHeader className="space-y-1.5 border-b border-border/70 px-6 pb-4 pt-6 text-left">
           <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-red-50 text-red-600">
             <Ban className="h-5 w-5" aria-hidden="true" />
@@ -253,7 +253,7 @@ export function CancelBookingDialog({
                   required
                   aria-required="true"
                   placeholder={isChef ? 'e.g. Emergency, unwell…' : 'Tell us why you are cancelling'}
-                  className="min-h-[72px] rounded-xl border-input bg-white"
+                  className="min-h-[72px] rounded-xl border-input bg-card"
                 />
               </div>
 

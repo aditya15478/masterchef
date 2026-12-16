@@ -114,7 +114,7 @@ export default function NewRequestPage() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-2xl space-y-6">
+      <div className="w-full space-y-6">
         {/* Back */}
         <button
           type="button"

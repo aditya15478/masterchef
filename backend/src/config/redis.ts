@@ -8,7 +8,7 @@ const MAX_RETRIES = config.NODE_ENV === 'production' ? 10 : 3;
 // ---------------------------------------------------------------------------
 
 const createRedisClient = (): Redis => {
-  const client = new Redis(config.REDIS_URL, {
+  const client = new Redis(config.REDIS_URL as string, {
     // Retry with exponential back-off, cap at 30 s, give up after 10 attempts
     retryStrategy(times) {
       if (times > MAX_RETRIES) {
@@ -68,10 +68,48 @@ declare global {
   var __redis: Redis | undefined;
 }
 
-export const redis: Redis = global.__redis ?? createRedisClient();
+// `null` when REDIS_ENABLED=false (an in-process memory store is used instead).
+export const redis: Redis | null = config.REDIS_ENABLED
+  ? (global.__redis ?? createRedisClient())
+  : null;
 
-if (config.NODE_ENV !== 'production') {
+if (redis && config.NODE_ENV !== 'production') {
   global.__redis = redis;
+}
+
+// ---------------------------------------------------------------------------
+// In-memory fallback (used only when REDIS_ENABLED=false)
+// Single-process only: fine for one server instance, not for several.
+// ---------------------------------------------------------------------------
+
+const memory = new Map<string, { value: string; expiresAt: number | null }>();
+const MEMORY_MAX_ENTRIES = 10_000;
+
+function memoryGet(key: string): string | null {
+  const entry = memory.get(key);
+  if (!entry) return null;
+  if (entry.expiresAt !== null && entry.expiresAt <= Date.now()) {
+    memory.delete(key);
+    return null;
+  }
+  return entry.value;
+}
+
+function memorySet(key: string, value: string, ttlSeconds?: number): void {
+  if (memory.size >= MEMORY_MAX_ENTRIES) {
+    const now = Date.now();
+    for (const [k, v] of memory) {
+      if (v.expiresAt !== null && v.expiresAt <= now) memory.delete(k);
+    }
+    if (memory.size >= MEMORY_MAX_ENTRIES) {
+      const oldest = memory.keys().next().value;
+      if (oldest !== undefined) memory.delete(oldest);
+    }
+  }
+  memory.set(key, {
+    value,
+    expiresAt: ttlSeconds && ttlSeconds > 0 ? Date.now() + ttlSeconds * 1000 : null,
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -84,6 +122,7 @@ if (config.NODE_ENV !== 'production') {
  * @returns The stored string, or `null` if the key does not exist.
  */
 export async function redisGet(key: string): Promise<string | null> {
+  if (!redis) return memoryGet(key);
   try {
     return await redis.get(key);
   } catch {
@@ -103,6 +142,10 @@ export async function redisSet(
   value: string,
   ttlSeconds?: number,
 ): Promise<void> {
+  if (!redis) {
+    memorySet(key, value, ttlSeconds);
+    return;
+  }
   try {
     if (ttlSeconds !== undefined && ttlSeconds > 0) {
       await redis.set(key, value, 'EX', ttlSeconds);
@@ -118,6 +161,10 @@ export async function redisSet(
  * Delete one or more keys.
  */
 export async function redisDel(key: string): Promise<void> {
+  if (!redis) {
+    memory.delete(key);
+    return;
+  }
   try {
     await redis.del(key);
   } catch {
@@ -131,6 +178,7 @@ export async function redisDel(key: string): Promise<void> {
  * @returns `true` if the key exists (regardless of type), `false` otherwise.
  */
 export async function redisExists(key: string): Promise<boolean> {
+  if (!redis) return memoryGet(key) !== null;
   try {
     const count = await redis.exists(key);
     return count > 0;

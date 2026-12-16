@@ -186,7 +186,7 @@ export default function RequestsPage() {
                 'shrink-0 whitespace-nowrap rounded-full px-5 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 activeTab === tab.value
                   ? 'bg-primary text-primary-foreground shadow-card'
-                  : 'text-muted-foreground hover:bg-white hover:text-primary-800',
+                  : 'text-muted-foreground hover:bg-card hover:text-primary-800',
               )}
             >
               {tab.label}
@@ -224,7 +224,7 @@ export default function RequestsPage() {
           />
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
               {requests.map((r) => (
                 <RequestCard
                   key={r.id}

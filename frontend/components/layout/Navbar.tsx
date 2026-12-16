@@ -144,7 +144,7 @@ export function Navbar() {
   const navItems = getNavItems(effectiveRole ?? user?.role)
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 border-b border-border/70 bg-white/85 backdrop-blur-xl">
+    <header className="fixed inset-x-0 top-0 z-40 border-b border-border/80 bg-card/90 backdrop-blur-xl">
       <div className="page-container flex h-16 items-center justify-between gap-4">
         {/* ── Logo ── */}
         <Link
@@ -154,7 +154,7 @@ export function Navbar() {
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-white shadow-glow">
             <ChefHat className="h-[18px] w-[18px]" />
           </span>
-          <span className="font-display text-lg font-extrabold tracking-tight text-foreground">
+          <span className="font-display text-base font-extrabold tracking-tight text-foreground sm:text-lg">
             Chef<span className="text-primary">OnDemand</span>
           </span>
         </Link>
@@ -173,7 +173,7 @@ export function Navbar() {
                   className={cn(
                     'flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-all',
                     active
-                      ? 'bg-white text-primary shadow-card'
+                      ? 'bg-card text-primary shadow-card'
                       : 'text-muted-foreground hover:text-foreground',
                   )}
                 >
@@ -243,7 +243,7 @@ export function Navbar() {
                   onClick={() => setMenuOpen((v) => !v)}
                   aria-haspopup="menu"
                   aria-expanded={menuOpen}
-                  className="flex items-center gap-2 rounded-full border border-border bg-white py-1 pl-1 pr-3 transition-colors hover:border-primary/40"
+                  className="flex items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-3 transition-colors hover:border-primary/40"
                 >
                   <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-100 text-xs font-bold text-primary-800">
                     {getInitials(user.name)}
@@ -256,12 +256,12 @@ export function Navbar() {
                 {menuOpen && (
                   <div
                     role="menu"
-                    className="absolute right-0 mt-2 w-60 origin-top-right animate-scale-in overflow-hidden rounded-2xl border border-border bg-white shadow-card-xl"
+                    className="absolute right-0 mt-2 w-60 origin-top-right animate-scale-in overflow-hidden rounded-2xl border border-border bg-card shadow-card-xl"
                   >
-                    <div className="border-b border-border/70 bg-primary-50/60 px-4 py-3">
+                    <div className="border-b border-border/70 bg-primary-50/70 px-4 py-3">
                       <p className="truncate text-sm font-semibold">{user.name}</p>
                       <p className="truncate text-xs text-muted-foreground">{user.email}</p>
-                      <span className="mt-1.5 inline-block rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary">
+                      <span className="mt-1.5 inline-block rounded-full bg-card px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary">
                         {user.role === 'ADMIN' ? `SUPER ADMIN (${effectiveRole})` : user.role}
                       </span>
                     </div>
@@ -312,7 +312,7 @@ export function Navbar() {
               </div>
             </>
           ) : (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <Button variant="ghost" size="sm" asChild>
                 <Link href="/login">Sign in</Link>
               </Button>
@@ -337,30 +337,30 @@ export function MobileTabBar() {
   const pathname = usePathname()
   if (!isAuthenticated || !user) return null
 
-  const items = getNavItems(effectiveRole ?? user.role).slice(0, 5)
+  const items = getNavItems(effectiveRole ?? user.role).slice(0, 6)
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
     >
-      <ul className="mx-auto flex max-w-md items-stretch justify-around px-2">
+      <ul className="mx-auto flex max-w-lg items-stretch justify-around px-1">
         {items.map((item) => {
           const active = isActivePath(pathname, item.href)
           const Icon = item.icon
           return (
-            <li key={item.href} className="flex-1">
+            <li key={item.href} className="min-w-0 flex-1">
               <Link
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium transition-colors',
+                  'flex flex-col items-center gap-0.5 px-0.5 py-2 text-[10px] font-medium transition-colors sm:text-[11px]',
                   active ? 'text-primary' : 'text-muted-foreground',
                 )}
               >
-                <span className={cn('flex h-7 w-12 items-center justify-center rounded-full transition-colors', active && 'bg-primary-100')}>
+                <span className={cn('flex h-7 w-10 items-center justify-center rounded-full transition-colors sm:w-12', active && 'bg-primary-100')}>
                   <Icon className="h-[18px] w-[18px]" />
                 </span>
-                {item.label}
+                <span className="truncate max-w-full">{item.label}</span>
               </Link>
             </li>
           )
